@@ -248,15 +248,17 @@
 <p>On every push, GitHub Actions compiles the original VPFIT and RDGEN from the distribution kept in <code class="docutils literal notranslate"><span class="pre">reference/</span></code>, runs
 both programs on the same input, and rebuilds this page. The spectra are synthetic, with known noise.</p>
 <img alt="Largest parameter difference for each test fit, in units of the error" src="_images/differences.png" />
-<p>VPFIT does not finish the <code class="docutils literal notranslate"><span class="pre">thermal</span></code> case, so its last iteration is used, with the errors of pyvpfit.</p>
+<p>VPFIT does not finish the <code class="docutils literal notranslate"><span class="pre">thermal</span></code> case, so its last iteration is used, with the errors of pyvpfit. It is stuck at χ² =
+419.64. Started from pyvpfit’s solution, VPFIT itself reports χ² = 416.44, which is lower, so pyvpfit has the better fit.
+The cause is described under <em>Tied widths</em> in <a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>.</p>
 <p>A fit passes if every parameter agrees within 0.02σ, every error within 1%, χ² within 1 part in 10⁴ and the quality
 statistics within 0.005 (0.02 for <code class="docutils literal notranslate"><span class="pre">kramers</span></code>, where tiny changes of the model turn the sign of a few of its 4153
 residuals). Independently, pyvpfit’s model evaluated at the original’s solution must give the same χ²
 within 2 parts in 10⁴. Cases marked <em>explained</em> exceed one of the first limits for the reason stated; they do not
 count as agreement. Three cases use the pyvpfit option <code class="docutils literal notranslate"><span class="pre">vpfitderivs</span></code>, as their titles say: with the default, correct
-derivatives the errors, or for <code class="docutils literal notranslate"><span class="pre">thermal</span></code> the solution, differ from VPFIT for the reasons in <a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>.</p>
+derivatives the errors differ from those of VPFIT for the reasons in <a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>.</p>
 <p>The spectra compared for the Kramers–Heisenberg profile are the wings of single H I lines at three column densities.</p>
-<p><strong>77 of 78 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail</strong> (Linux x86_64, Python 3.12.16).</p>
+<p><strong>78 of 79 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail</strong> (Linux x86_64, Python 3.12.16).</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -399,14 +401,22 @@ derivatives the errors, or for <code class="docutils literal notranslate"><span 
 <td><p>pass</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thermal</span></code></p></td>
-<td><p>C IV and Si IV tied, with b thermally scaled; VPFIT’s derivatives</p></td>
+<td><p>C IV and Si IV tied, with b thermally scaled</p></td>
 <td><p>1.1101548</p></td>
-<td><p>1.1106342</p></td>
-<td><p>0.10229</p></td>
+<td><p>1.1017163</p></td>
+<td><p>1.71071</p></td>
 <td><p>4.0e-05</p></td>
 <td><p>explained</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">assumed</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thermal_at</span></code></p></td>
+<td><p>The original evaluated at pyvpfit’s solution of the case above; VPFIT’s derivatives</p></td>
+<td><p>1.1017056</p></td>
+<td><p>1.1017163</p></td>
+<td><p>0.00000</p></td>
+<td><p>9.7e-06</p></td>
+<td><p>pass</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">assumed</span></code></p></td>
 <td><p>C IV and Si IV tied, turbulence assumed; VPFIT’s derivatives</p></td>
 <td><p>0.9081633</p></td>
 <td><p>0.9081723</p></td>
@@ -414,7 +424,7 @@ derivatives the errors, or for <code class="docutils literal notranslate"><span 
 <td><p>9.9e-06</p></td>
 <td><p>pass</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">turbulent</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">turbulent</span></code></p></td>
 <td><p>C IV and Si IV tied: turbulence and temperature solved for</p></td>
 <td><p>0.9105718</p></td>
 <td><p>0.9105809</p></td>
@@ -675,7 +685,7 @@ derivatives the errors, or for <code class="docutils literal notranslate"><span 
 </div>
 <p>Understood differences:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">thermal</span></code>: the original never stops: it circles close to this solution; its last iteration is shown (parameters differ by 0.102 (limit 0.02); chi-squared differ by 0.000432 (limit 0.0001)).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thermal</span></code>: the original never stops, and is stuck short of the minimum: it reports a lower chi-squared itself at the solution of pyvpfit (next case); its last iteration is shown (parameters differ by 1.71 (limit 0.02); chi-squared differ by 0.0076 (limit 0.0001)).</p></li>
 </ul>
 <p>Parameters of the <code class="docutils literal notranslate"><span class="pre">basic</span></code> case, with 1σ errors:</p>
 <div class="table-wrapper docutils container">

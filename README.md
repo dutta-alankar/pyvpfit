@@ -58,7 +58,7 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 *Explained* means that a difference exceeds the tolerance for the reason given; it is not counted as agreement.
 
 <!-- comparison:start -->
-**77 of 78 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail** (Linux x86_64, Python 3.12.16).
+**78 of 79 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail** (Linux x86_64, Python 3.12.16).
 
 | Fit | What it tests | χ²/ν original | χ²/ν pyvpfit | Largest parameter difference (σ) | Model difference at same parameters | Status |
 |---|---|---|---|---|---|---|
@@ -78,7 +78,8 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 | `damped` | Damped Ly-alpha line | 1.0176633 | 1.0176633 | 0.01437 | 5.9e-08 | pass |
 | `kramers` | Kramers-Heisenberg profile: errors and statistics at the best fit | 1.0401689 | 1.0401963 | 0.00000 | 2.6e-05 | pass |
 | `scaling` | Internal scaling of log N and other step sizes | 1.0286738 | 1.0286775 | 0.00022 | 3.6e-06 | pass |
-| `thermal` | C IV and Si IV tied, with b thermally scaled; VPFIT's derivatives | 1.1101548 | 1.1106342 | 0.10229 | 4.0e-05 | explained |
+| `thermal` | C IV and Si IV tied, with b thermally scaled | 1.1101548 | 1.1017163 | 1.71071 | 4.0e-05 | explained |
+| `thermal_at` | The original evaluated at pyvpfit's solution of the case above; VPFIT's derivatives | 1.1017056 | 1.1017163 | 0.00000 | 9.7e-06 | pass |
 | `assumed` | C IV and Si IV tied, turbulence assumed; VPFIT's derivatives | 0.9081633 | 0.9081723 | 0.00083 | 9.9e-06 | pass |
 | `turbulent` | C IV and Si IV tied: turbulence and temperature solved for | 0.9105718 | 0.9105809 | 0.00071 | 9.9e-06 | pass |
 
@@ -146,7 +147,7 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 
 Understood differences:
 
-* `thermal`: the original never stops: it circles close to this solution; its last iteration is shown (parameters differ by 0.102 (limit 0.02); chi-squared differ by 0.000432 (limit 0.0001)).
+* `thermal`: the original never stops, and is stuck short of the minimum: it reports a lower chi-squared itself at the solution of pyvpfit (next case); its last iteration is shown (parameters differ by 1.71 (limit 0.02); chi-squared differ by 0.0076 (limit 0.0001)).
 
 Parameters of the `basic` case, with 1σ errors:
 
