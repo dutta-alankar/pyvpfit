@@ -58,7 +58,7 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 *Explained* means that a difference exceeds the tolerance for the reason given; it is not counted as agreement.
 
 <!-- comparison:start -->
-**77 of 78 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail** (Darwin arm64, Python 3.12.13).
+**77 of 78 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail** (Linux x86_64, Python 3.12.16).
 
 | Fit | What it tests | χ²/ν original | χ²/ν pyvpfit | Largest parameter difference (σ) | Model difference at same parameters | Status |
 |---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 | `alpha` | Fourth parameter: change in the fine-structure constant | 1.0264113 | 1.0264151 | 0.00123 | 3.7e-06 | pass |
 | `errors` | Error estimates and statistics without fitting | 2.2176407 | 2.2176623 | 0.00000 | 9.7e-06 | pass |
 | `include` | Earlier results held fixed; VPFIT's derivatives | 0.9768184 | 0.9768245 | 0.00683 | 5.2e-06 | pass |
-| `linear` | Linear column densities | 1.0286738 | 1.0286775 | 0.00444 | 9.6e-05 | pass |
+| `linear` | Linear column densities | 1.0286738 | 1.0286775 | 0.00444 | 9.5e-05 | pass |
 | `lyman` | Saturated H I: Ly-alpha and Ly-beta together | 1.0402933 | 1.0402924 | 0.00041 | 8.6e-07 | pass |
 | `damped` | Damped Ly-alpha line | 1.0176633 | 1.0176633 | 0.01437 | 5.9e-08 | pass |
 | `kramers` | Kramers-Heisenberg profile: errors and statistics at the best fit | 1.0401689 | 1.0401963 | 0.00000 | 2.6e-05 | pass |
