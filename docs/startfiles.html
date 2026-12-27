@@ -197,6 +197,7 @@
 <li class="toctree-l1"><a class="reference internal" href="setup.html">Setup file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rdgen.html">pyrdgen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helpers.html">Helper programs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Python interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification.html">Comparison with VPFIT 12.4</a></li>
 <li class="toctree-l1"><a class="reference internal" href="differences.html">Differences from VPFIT</a></li>
@@ -300,12 +301,24 @@ columns they are split into turbulent and thermal parts.</p></li>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code></p></td>
 <td><p>velocity shift of a region</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">??</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">~~</span></code></p></td>
+<td><p>velocity distortion, linear in wavelength</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">??</span></code></p></td>
 <td><p>an unidentified line</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">~~</span></code> is an addition of pyvpfit. Its first value is a slope in km/s per Å, and it applies to all regions unless a region
+number is given:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">~~</span>  <span class="mf">0.0</span>  <span class="mf">2.0</span><span class="n">SZ</span>  <span class="mf">0.0</span><span class="n">SB</span>
+</pre></div>
+</div>
+<p>It needs the setup option <code class="docutils literal notranslate"><span class="pre">distortion</span> <span class="pre">step</span> <span class="pre">file1</span> <span class="pre">[file2</span> <span class="pre">...]</span></code>: the derivative step of the slope, and one file per region
+(the last is used for the remaining regions). Each row of a file is an exposure setting: lowest, central and highest
+wavelength in Å, and exposure time. The shift at a wavelength is the slope times its distance from the central
+wavelength, averaged over the settings that cover it, weighted by exposure time.</p>
 </section>
 <section id="variation-of-constants">
 <h2>Variation of constants<a class="headerlink" href="#variation-of-constants" title="Link to this heading">¶</a></h2>
@@ -314,7 +327,7 @@ columns they are split into turbulent and thermal parts.</p></li>
 </section>
 <section id="spectra">
 <h2>Spectra<a class="headerlink" href="#spectra" title="Link to this heading">¶</a></h2>
-<p>FITS images with linear, log-linear or polynomial (including echelle) wavelengths, UVES_popler output, FITS binary
+<p>FITS images and old IRAF <code class="docutils literal notranslate"><span class="pre">.imh</span></code> images with linear, log-linear or polynomial (including echelle) wavelengths, UVES_popler output, FITS binary
 tables, and ASCII tables of wavelength, flux, error and continuum are read. Separate error and continuum files are
 found through the usual <code class="docutils literal notranslate"><span class="pre">SIGFILE</span></code> and <code class="docutils literal notranslate"><span class="pre">CONTFILE</span></code> keywords or by name.</p>
 </section>

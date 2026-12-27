@@ -196,6 +196,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../setup.html">Setup file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../rdgen.html">pyrdgen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../helpers.html">Helper programs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../api.html">Python interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../verification.html">Comparison with VPFIT 12.4</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../differences.html">Differences from VPFIT</a></li>
@@ -247,7 +248,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.atomdata</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPECIAL</span><span class="p">,</span> <span class="n">is_number</span><span class="p">,</span> <span class="n">pop_ion</span><span class="p">,</span> <span class="n">to_float</span>
 
 <span class="n">_TAGGED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([+-]?(?:\d+\.?\d*|\.\d+)(?:[eEdD][+-]?\d+)?)([A-Za-z%]{0,2})"</span><span class="p">)</span>
-<span class="n">_KINDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"&lt;&gt;"</span><span class="p">:</span> <span class="s2">"cont"</span><span class="p">,</span> <span class="s2">"__"</span><span class="p">:</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="s2">"&gt;&gt;"</span><span class="p">:</span> <span class="s2">"shift"</span><span class="p">}</span>
+<span class="n">_KINDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"&lt;&gt;"</span><span class="p">:</span> <span class="s2">"cont"</span><span class="p">,</span> <span class="s2">"__"</span><span class="p">:</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="s2">"&gt;&gt;"</span><span class="p">:</span> <span class="s2">"shift"</span><span class="p">,</span> <span class="s2">"~~"</span><span class="p">:</span> <span class="s2">"distort"</span><span class="p">}</span>
 
 
 <div class="viewcode-block" id="Component">
@@ -257,8 +258,8 @@
 <span class="w">    </span><span class="sd">"""One entry of the fitted model, with tie/fix flags and error estimates.</span>
 
 <span class="sd">    ``kind`` is ``line`` for real ions and ``cont``, ``zero`` or ``shift`` for the</span>
-<span class="sd">    special ``&lt;&gt;``, ``__`` and ``&gt;&gt;`` entries. ``N`` is a (log) column density for</span>
-<span class="sd">    lines and a level for the special entries.</span>
+<span class="sd">    special ``&lt;&gt;``, ``__`` and ``&gt;&gt;`` entries, and ``distort`` for ``~~``. ``N`` is a (log)</span>
+<span class="sd">    column density for lines, a level for ``&lt;&gt;`` and ``__``, and a slope in km/s/A for ``~~``.</span>
 <span class="sd">    """</span>
 
     <span class="n">element</span><span class="p">:</span> <span class="nb">str</span>

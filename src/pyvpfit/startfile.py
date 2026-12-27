@@ -13,7 +13,7 @@ from pathlib import Path
 from .atomdata import SPECIAL, is_number, pop_ion, to_float
 
 _TAGGED = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+)(?:[eEdD][+-]?\d+)?)([A-Za-z%]{0,2})")
-_KINDS = {"<>": "cont", "__": "zero", ">>": "shift"}
+_KINDS = {"<>": "cont", "__": "zero", ">>": "shift", "~~": "distort"}
 
 
 @dataclass
@@ -21,8 +21,8 @@ class Component:
     """One entry of the fitted model, with tie/fix flags and error estimates.
 
     ``kind`` is ``line`` for real ions and ``cont``, ``zero`` or ``shift`` for the
-    special ``<>``, ``__`` and ``>>`` entries. ``N`` is a (log) column density for
-    lines and a level for the special entries.
+    special ``<>``, ``__`` and ``>>`` entries, and ``distort`` for ``~~``. ``N`` is a (log)
+    column density for lines, a level for ``<>`` and ``__``, and a slope in km/s/A for ``~~``.
     """
 
     element: str

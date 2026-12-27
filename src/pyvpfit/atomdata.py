@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 
-SPECIAL = ("??", ">>", "<<", "<>", "__")
+SPECIAL = ("??", ">>", "<<", "<>", "__", "~~")
 _NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+)?")
 
 

@@ -17,6 +17,7 @@ summary files. It adds a Python interface, a browser interface and interactive r
    setup
    plotting
    rdgen
+   helpers
    api
    verification
    differences

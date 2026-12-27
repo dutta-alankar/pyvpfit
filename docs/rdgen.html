@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Python interface" href="api.html"><link rel="prev" title="Plots" href="plotting.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Helper programs" href="helpers.html"><link rel="prev" title="Plots" href="plotting.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>pyrdgen - pyvpfit</title>
@@ -197,6 +197,7 @@
 <li class="toctree-l1"><a class="reference internal" href="setup.html">Setup file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">pyrdgen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helpers.html">Helper programs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Python interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification.html">Comparison with VPFIT 12.4</a></li>
 <li class="toctree-l1"><a class="reference internal" href="differences.html">Differences from VPFIT</a></li>
@@ -270,10 +271,10 @@
 <td><p>change atomic data file (p2 ‘short’: stop at the supplementary section)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bb</span></code></p></td>
-<td><p>black-body spectrum into data</p></td>
+<td><p>black-body spectrum of given magnitude (bands U to K), in mJy or flam</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bd</span></code></p></td>
-<td><p>flag channels p1 to p2 as bad</p></td>
+<td><p>flag channels p1 to p2 as bad, and interpolate the data across them</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bl</span></code></p></td>
 <td><p>Doppler parameter limits (p1 p2)</p></td>
@@ -288,10 +289,10 @@
 <td><p>data to ASCII file (default fort.16)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">db</span></code></p></td>
-<td><p>replace bad data by a local mean</p></td>
+<td><p>replace bad data by the last good value</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dc</span></code></p></td>
-<td><p>divide data by continuum (p1: low threshold)</p></td>
+<td><p>divide data by continuum, or by p1 (default 0.002) where it is lower</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">de</span></code></p></td>
 <td><p>data = exp(-continuum)</p></td>
@@ -312,7 +313,7 @@
 <td><p>error = max(sqrt(data), p1*continuum)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">em</span></code></p></td>
-<td><p>multiply error by p1+p2*wavelength</p></td>
+<td><p>multiply error by p1+p2*wavelength and rms by p3+p4*wavelength (p5 p6: range)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ew</span></code></p></td>
 <td><p>equivalent width between wavelengths p1 and p2</p></td>
@@ -321,7 +322,7 @@
 <td><p>list data files (p1: extension)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gm</span></code></p></td>
-<td><p>generate metal lines for the systems in a file</p></td>
+<td><p>list metal lines of the systems in a file, and write plot commands to tempmet.junk</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gp</span></code></p></td>
 <td><p>generate Voigt profiles in continuum</p></td>
@@ -333,7 +334,7 @@
 <td><p>list commands (he all for every one)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ie</span></code></p></td>
-<td><p>interpolate over zero or bad errors</p></td>
+<td><p>interpolate the error array over zero or bad values</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">le</span></code></p></td>
 <td><p>set data length</p></td>
@@ -345,7 +346,7 @@
 <td><p>modify error arrays (raise errors near zero flux)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mf</span></code></p></td>
-<td><p>running median of data to continuum</p></td>
+<td><p>running median of data to continuum (p1: pixels, p2: quantile [0.5])</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mu</span></code></p></td>
 <td><p>run a command template on each file in a list</p></td>
@@ -393,7 +394,7 @@
 <td><p>set error and rms</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sm</span></code></p></td>
-<td><p>boxcar smooth (p1 pixels)</p></td>
+<td><p>boxcar smooth the data (p1 pixels, rounded up to odd)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">st</span></code></p></td>
 <td><p>store data</p></td>
@@ -408,7 +409,7 @@
 <td><p>flag data with error above p1 as bad</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
-<td><p>tick marks for the regions in a file</p></td>
+<td><p>mean transmitted flux in the regions of a file (p2 p3: range), and tick marks</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tm</span></code></p></td>
 <td><p>mean of 1-data/continuum between p1 and p2</p></td>
@@ -432,7 +433,7 @@
 <td><p>reset wavelength coefficients</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">wl</span></code></p></td>
-<td><p>new linear wavelength array</p></td>
+<td><p>new linear wavelength array (base, increment, length, log)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wr</span></code></p></td>
 <td><p>write FITS (p2: UV, er, rm, co, wa)</p></td>
@@ -450,7 +451,7 @@
 <td><p>to rest wavelengths (p1: redshift, p2: n save, b use saved)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zt</span></code></p></td>
-<td><p>search for pairs of lines at a common redshift</p></td>
+<td><p>search for lines at a common redshift; data become mean depth against redshift</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;</span></code></p></td>
 <td><p>take commands from a file</p></td>
@@ -465,12 +466,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="api.html">
+          <a class="next-page" href="helpers.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Python interface</div>
+                <div class="title">Helper programs</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

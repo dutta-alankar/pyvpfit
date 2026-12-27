@@ -197,6 +197,7 @@
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Setup file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rdgen.html">pyrdgen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helpers.html">Helper programs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Python interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification.html">Comparison with VPFIT 12.4</a></li>
 <li class="toctree-l1"><a class="reference internal" href="differences.html">Differences from VPFIT</a></li>
@@ -244,8 +245,8 @@
         <article role="main" id="furo-main-content">
           <section id="setup-file">
 <h1>Setup file<a class="headerlink" href="#setup-file" title="Link to this heading">¶</a></h1>
-<p>One option per line; <code class="docutils literal notranslate"><span class="pre">!</span></code> starts a comment. Names are those of VPFIT. An option that has no effect in pyvpfit is
-reported when the file is read.</p>
+<p>One option per line; <code class="docutils literal notranslate"><span class="pre">!</span></code> starts a comment. Names are those of VPFIT. An unknown option is reported when the
+file is read. <code class="docutils literal notranslate"><span class="pre">khform</span></code>, <code class="docutils literal notranslate"><span class="pre">exactdamping</span></code> and <code class="docutils literal notranslate"><span class="pre">vpfitderivs</span></code> are additions of pyvpfit.</p>
 <section id="parameter-limits">
 <h2>Parameter limits<a class="headerlink" href="#parameter-limits" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper docutils container">
@@ -294,6 +295,12 @@ reported when the file is read.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dropmode</span></code>, <code class="docutils literal notranslate"><span class="pre">nofix</span></code></p></td>
 <td><p>what happens to lines tied to a dropped line</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">internal</span> <span class="pre">lognscale</span></code></p></td>
+<td><p>scale of log <em>N</em> inside the minimiser; divides its derivative step</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vpfitderivs</span></code></p></td>
+<td><p>VPFIT’s derivatives for tied widths and fixed lines (<a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>)</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -306,19 +313,22 @@ reported when the file is read.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">adsplit</span></code></p></td>
 <td><p>bias towards splitting a line rather than adding elsewhere</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxadrem</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">absigp</span></code></p></td>
+<td><p>split a line only where the fit is too deep by this many σ</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxadrem</span></code></p></td>
 <td><p>most cycles of adding and removing</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">akaike</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">akaike</span></code></p></td>
 <td><p>choose the number of lines by the corrected Akaike criterion</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">guessline</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">guessline</span></code></p></td>
 <td><p>transition assumed for first guesses (default Ly-α)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">adcontf</span></code>, <code class="docutils literal notranslate"><span class="pre">adzerof</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">adcontf</span></code>, <code class="docutils literal notranslate"><span class="pre">adzerof</span></code></p></td>
 <td><p>when to add a continuum or zero level adjustment</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xlink</span></code>, <code class="docutils literal notranslate"><span class="pre">turbulent</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xlink</span></code>, <code class="docutils literal notranslate"><span class="pre">turbulent</span></code></p></td>
 <td><p>add a second ion with each line, with thermal or turbulent widths</p></td>
 </tr>
 </tbody>
@@ -337,15 +347,24 @@ reported when the file is read.</p>
 <td><p>channels added around each region for the convolution</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">khspec</span></code></p></td>
-<td><p>Kramers–Heisenberg profile for the H I Lyman series</p></td>
+<td><p>Kramers–Heisenberg profile for H I above this column</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fcollallzn</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">khform</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vpfit</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">standard</span></code> formula for <code class="docutils literal notranslate"><span class="pre">khspec</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exactdamping</span></code></p></td>
+<td><p>exact speed of light in damping wings (<a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distortion</span> <span class="pre">step</span> <span class="pre">file</span> <span class="pre">...</span></code></p></td>
+<td><p>exposure settings for <code class="docutils literal notranslate"><span class="pre">~~</span></code> entries (<a class="reference internal" href="startfiles.html"><span class="doc">Start files</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fcollallzn</span></code></p></td>
 <td><p>include strong lines centred outside the regions</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">llscol</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">llscol</span></code></p></td>
 <td><p>column above which the Lyman limit is included</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sigscale</span></code>, <code class="docutils literal notranslate"><span class="pre">sigscalemult</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sigscale</span></code>, <code class="docutils literal notranslate"><span class="pre">sigscalemult</span></code></p></td>
 <td><p>factors applied to errors</p></td>
 </tr>
 </tbody>

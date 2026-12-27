@@ -23,6 +23,10 @@ SHA256 = "50da5a270d80ffea1e270820c3cc76cb928fa6d53241aa0137a63fe510314173"
 SLOW = {"vp_khspec.f", "voigt_subroutine.f"}  # very large data tables: optimising them takes minutes
 
 
+#: Small stand-alone programs, with the other files they need
+HELPERS: dict[str, list[str]] = {"chisum26": [], "ginsert": [], "rhedit": ["dsepvar", "sepvar"]}
+
+
 def _objects(makefile: str, name: str) -> list[str]:
     match = re.search(rf"^{name}=(.*)$", makefile, re.M)
     if match is None:
@@ -40,7 +44,7 @@ def build(target: Path, jobs: int | None = None) -> Path:
     if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
         raise SystemExit(f"{archive} is not the expected file")
     source = target / "vpfit12.4"
-    if (source / "vpfit").exists() and (source / "rdgen").exists():
+    if all((source / name).exists() for name in ("vpfit", "rdgen", *HELPERS)):
         return source
     shutil.rmtree(source, ignore_errors=True)
     with zipfile.ZipFile(archive) as z:
@@ -81,6 +85,13 @@ def build(target: Path, jobs: int | None = None) -> Path:
         result = _run([*link, f"obj/stub_{program}.o", *libs], source)
         if compiled.returncode or result.returncode:
             raise SystemExit(f"linking {program} failed:\n{compiled.stderr}{result.stderr[-3000:]}")
+    for program, objects in HELPERS.items():
+        files = [f"obj/{n}.o" for n in objects]
+        for part in (program, *objects):
+            compile_one(part)
+        result = _run(["gfortran", "-o", program, f"obj/{program}.o", *files, *libs], source)
+        if result.returncode:
+            raise SystemExit(f"linking {program} failed:\n{result.stderr[-3000:]}")
     return source
 
 

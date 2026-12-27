@@ -92,11 +92,14 @@ class ParameterMap:
         s, c = self.setup, self.comps[i]
         special = c.kind != "line"
         if kind == "N":
+            if c.kind == "distort":
+                return Variable(kind, i, value, s.distortion[0] if s.distortion else 1e-3)
             if special:
                 limits = {"cont": s.contlevels, "zero": s.zerolevels}.get(c.kind) or (-np.inf, np.inf)
                 return Variable(kind, i, value, 1e-3, limits[0], limits[1], 0.5)
             if self.log_n:
-                return Variable(kind, i, value, s.fdclog if s.fdclog > 0 else 2e-3, s.cvalmin, s.cvalmax, 1.0)
+                step = (s.fdclog if s.fdclog > 0 else 2e-3) / abs(s.lognscale or 1.0)
+                return Variable(kind, i, value, step, s.cvalmin, s.cvalmax, 1.0)
             step = s.fdclin if s.fdclin > 0 else 0.0
             scale = max(abs(value), 1e10)
             return Variable(kind, i, value, step or 5e-3 * scale, 10**s.cvalmin, 10**s.cvalmax, 5 * scale)
@@ -290,6 +293,20 @@ class ParameterMap:
         a = self._add("lawA", members[0], float(np.mean(logb - slope * (logn - 13))))
         b = self._add("lawB", members[0], slope)
         self._laws.append((a, b, members))
+
+    def equal_shift(self, k: int, centre: Values, moved: Values) -> None:
+        """Give every width tied to variable ``k`` the same absolute change, as VPFIT's derivatives do.
+
+        The true changes differ, because thermal widths scale with mass. VPFIT's error estimates, and where it
+        stops (or fails to), show that it uses equal ones.
+        """
+        i = self.variables[k].comp
+        if self.variables[k].kind != "b":
+            return
+        change = moved.b[i] - centre.b[i]
+        for j, ref, _, _ in self._thermal:
+            if ref == i:
+                moved.b[j] = centre.b[j] + change
 
     # ---- use ----------------------------------------------------------------------
 

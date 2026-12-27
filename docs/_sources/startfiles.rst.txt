@@ -38,12 +38,23 @@ Flags on parameters
 Special entries
 ---------------
 
-======  ========================================
+======  =========================================
 ``<>``  continuum: level and slope over a region
 ``__``  zero level
 ``>>``  velocity shift of a region
+``~~``  velocity distortion, linear in wavelength
 ``??``  an unidentified line
-======  ========================================
+======  =========================================
+
+``~~`` is an addition of pyvpfit. Its first value is a slope in km/s per Å, and it applies to all regions unless a region
+number is given::
+
+    ~~  0.0  2.0SZ  0.0SB
+
+It needs the setup option ``distortion step file1 [file2 ...]``: the derivative step of the slope, and one file per region
+(the last is used for the remaining regions). Each row of a file is an exposure setting: lowest, central and highest
+wavelength in Å, and exposure time. The shift at a wavelength is the slope times its distance from the central
+wavelength, averaged over the settings that cover it, weighted by exposure time.
 
 Variation of constants
 ----------------------
@@ -54,6 +65,6 @@ With ``novars 4`` in the setup file every line has a fourth parameter. Flagged w
 Spectra
 -------
 
-FITS images with linear, log-linear or polynomial (including echelle) wavelengths, UVES_popler output, FITS binary
+FITS images and old IRAF ``.imh`` images with linear, log-linear or polynomial (including echelle) wavelengths, UVES_popler output, FITS binary
 tables, and ASCII tables of wavelength, flux, error and continuum are read. Separate error and continuum files are
 found through the usual ``SIGFILE`` and ``CONTFILE`` keywords or by name.

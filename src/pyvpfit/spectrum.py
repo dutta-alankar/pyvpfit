@@ -13,6 +13,7 @@ from astropy.io import fits
 
 from .atomdata import to_float
 from .constants import C_KMS
+from .iraf import read_imh
 from .lsf import Resolution
 
 
@@ -93,7 +94,11 @@ def load_spectrum(name: str, order: int = 1, sigscale: float | None = None) -> S
     if path is None:
         raise FileNotFoundError(f"spectrum file {name!r} not found")
     if path.suffix == ".imh":
-        raise ValueError("old IRAF .imh images are not supported; convert the file to FITS first")
+        spec = _from_image(path, *read_imh(path), order)
+        spec.filename, spec.order = str(name), order
+        if sigscale and not spec.has_rms:
+            spec.scale_rms(sigscale)
+        return spec
     with open(path, "rb") as stream:
         magic = stream.read(6)
     is_fits = magic.startswith(b"SIMPLE") or magic[:2] == b"\x1f\x8b"
@@ -176,7 +181,7 @@ def _row(data: np.ndarray, order: int) -> np.ndarray:
 
 
 def _stem(path: Path) -> str:
-    return re.sub(r"\.fits?(\.gz)?$", "", str(path))
+    return re.sub(r"\.(fits?(\.gz)?|imh)$", "", str(path))
 
 
 def _aux(path: Path, header: fits.Header, key: str, suffixes: tuple[str, ...], order: int):
@@ -184,12 +189,13 @@ def _aux(path: Path, header: fits.Header, key: str, suffixes: tuple[str, ...], o
     candidates = []
     if header.get(key):
         name = str(header[key]).strip()
-        candidates += [path.parent / name, Path(name), path.parent / (name + ".fits")]
-    candidates += [Path(f"{_stem(path)}.{suffix}.fits") for suffix in suffixes]
+        candidates += [path.parent / name, Path(name), path.parent / (name + ".fits"), path.parent / (name + ".imh")]
+    candidates += [Path(f"{_stem(path)}.{suffix}{end}") for suffix in suffixes for end in (".fits", ".imh")]
     for candidate in candidates:
         if candidate.is_file():
-            data = _row(fits.getdata(candidate), order)
-            if candidate.name.endswith(".var.fits"):
+            raw = read_imh(candidate)[0] if candidate.suffix == ".imh" else fits.getdata(candidate)
+            data = _row(raw, order)
+            if candidate.name.endswith((".var.fits", ".var.imh")):
                 data = np.sign(data) * np.sqrt(np.abs(data))
             return data
     return None
@@ -201,6 +207,10 @@ def _read_fits(path: Path, order: int) -> Spectrum:
             return _read_table(hdus, path)
         header = hdus[0].header
         data = np.asarray(hdus[0].data, float)
+    return _from_image(path, data, header, order)
+
+
+def _from_image(path: Path, data: np.ndarray, header: fits.Header, order: int) -> Spectrum:
     resolution = _header_resolution(path, header, order)
     labels = {
         str(header.get(k, "")).strip().lower(): i for i in range(9) for k in (f"ARRAY{i + 1}", f"UP_ARR{i + 1:02d}")

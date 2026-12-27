@@ -65,7 +65,7 @@ def test_errors(program):
     program.run("bd 5 7")
     assert np.flatnonzero(~program.spec.good).tolist() == [4, 5, 6]
     program.run("ie")
-    assert program.spec.good.all()
+    assert (program.spec.err > 0).all()
     program.run("em 2", "n")
     assert "unchanged" in program.run("em 2", "n")
 

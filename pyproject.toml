@@ -30,6 +30,13 @@ pyvpfit-hedit = "pyvpfit.tools:hedit_main"
 pyvpfit-autovpin = "pyvpfit.tools:autovpin_main"
 pyvpfit-lyregset = "pyvpfit.tools:lyregset_main"
 pyvpfit-bintofits = "pyvpfit.tools:bintofits_main"
+pyvpfit-rhedit = "pyvpfit.helpers:rhedit_main"
+pyvpfit-chisum26 = "pyvpfit.helpers:chisum26_main"
+pyvpfit-ginsert = "pyvpfit.helpers:ginsert_main"
+pyvpfit-gen-vpin = "pyvpfit.helpers:gen_vpin_main"
+pyvpfit-tabsort = "pyvpfit.helpers:tabsort_main"
+pyvpfit-atomtab = "pyvpfit.helpers:atomtab_main"
+pyvpfit-flgen = "pyvpfit.helpers:flgen_main"
 
 [project.urls]
 Homepage = "https://github.com/dutta-alankar/pyvpfit"

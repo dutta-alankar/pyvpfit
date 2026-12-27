@@ -16,6 +16,8 @@ No compiler, PGPLOT or CFITSIO is required. The commands installed are:
 ``pyvpfit-bintofits``  ASCII or binary-table spectrum to separate FITS files
 =====================  ========================================================
 
+Seven smaller programs are described in :doc:`helpers`.
+
 Environment variables have the same meaning as for VPFIT:
 
 ``VPFSETUP``

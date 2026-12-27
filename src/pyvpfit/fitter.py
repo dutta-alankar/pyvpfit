@@ -10,7 +10,7 @@ import numpy as np
 
 from .constants import FWHM_SIGMA
 from .model import Model, Region
-from .params import ParameterMap
+from .params import ParameterMap, Values
 from .startfile import Component
 from .stats import aicc, chi2_prob, ks_flux, ks_normal, runs_prob
 
@@ -85,18 +85,37 @@ class Fitter:
         fluxes = self.model.flux(self.pmap.expand(x))
         return np.concatenate([f[r.good] for f, r in zip(fluxes, self.regions)])
 
+    def _approximate(self, x: np.ndarray, k: int, centre: Values) -> np.ndarray:
+        """Flux for a derivative in the way of VPFIT: equal width changes, and no lines held from earlier fits."""
+        moved = self.pmap.expand(x)
+        self.pmap.equal_shift(k, centre, moved)
+        presets = [r.preset for r in self.regions]
+        for region in self.regions:
+            region.preset = None
+        try:
+            fluxes = self.model.flux(moved)
+        finally:
+            for region, preset in zip(self.regions, presets):
+                region.preset = preset
+        return np.concatenate([f[r.good] for f, r in zip(fluxes, self.regions)])
+
     def chi2_of(self, flux: np.ndarray) -> float:
         return float((((self.data - flux) / self.rms) ** 2).sum())
 
     def jacobian(self, x: np.ndarray) -> np.ndarray:
         """Two-sided finite-difference derivatives of the model flux."""
         jac = np.empty((self.npix, len(x)))
+        centre = self.pmap.expand(x)
         for k, step in enumerate(self.pmap.steps()):
             up, down = x.copy(), x.copy()
             up[k] += step
             down[k] -= step
             up, down = self.pmap.clip(up), self.pmap.clip(down)
-            jac[:, k] = (self.predict(up) - self.predict(down)) / (up[k] - down[k])
+            if self.setup.vpfitderivs:
+                change = self._approximate(up, k, centre) - self._approximate(down, k, centre)
+            else:
+                change = self.predict(up) - self.predict(down)
+            jac[:, k] = change / (up[k] - down[k])
         return jac
 
     def run(self, report: Report | None = None, max_iterations: int | None = None) -> FitResult:

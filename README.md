@@ -58,50 +58,95 @@ GitHub Actions compiles the original programs on every push, runs both on the sa
 *Explained* means that a difference exceeds the tolerance for the reason given; it is not counted as agreement.
 
 <!-- comparison:start -->
-**24 of 29 comparisons agree within tolerance; 5 differ for an understood reason; 0 fail** (Darwin arm64, Python 3.12.13).
+**77 of 78 comparisons agree within tolerance; 1 differ for an understood reason; 0 fail** (Darwin arm64, Python 3.12.13).
 
 | Fit | What it tests | χ²/ν original | χ²/ν pyvpfit | Largest parameter difference (σ) | Model difference at same parameters | Status |
 |---|---|---|---|---|---|---|
 | `basic` | Two blended C IV components, two regions | 1.0286738 | 1.0286775 | 0.00015 | 3.6e-06 | pass |
 | `add` | Automatic line addition from one component | 1.0286738 | 1.0286775 | 0.00082 | 3.6e-06 | pass |
-| `guess` | No first guesses: found and fitted automatically | 1.0449260 | 1.0449289 | 0.00091 | 2.8e-06 | pass |
+| `guess` | No first guesses: found and fitted automatically | 1.0449260 | 1.0449288 | 0.00091 | 2.7e-06 | pass |
 | `continuum` | Continuum level and slope, and zero level | 1.0321423 | 1.0321447 | 0.00036 | 2.3e-06 | pass |
 | `shift` | Velocity shift between regions | 1.0264115 | 1.0264152 | 0.00107 | 3.6e-06 | pass |
-| `fixed` | Fixed redshift and fixed Doppler parameter | 1.0777141 | 1.0777119 | 0.00032 | 2.1e-06 | pass |
+| `fixed` | Fixed redshift and fixed Doppler parameter | 1.0777141 | 1.0777118 | 0.00032 | 2.1e-06 | pass |
 | `summed` | Summed column density | 1.0286738 | 1.0286775 | 0.00037 | 3.6e-06 | pass |
-| `tied_b` | Tied Doppler parameters | 1.0662666 | 1.0662699 | 0.00290 | 3.0e-06 | pass |
+| `tied_b` | Tied Doppler parameters | 1.0662666 | 1.0662698 | 0.00290 | 3.0e-06 | pass |
 | `alpha` | Fourth parameter: change in the fine-structure constant | 1.0264113 | 1.0264151 | 0.00123 | 3.7e-06 | pass |
-| `errors` | Error estimates and statistics without fitting | 2.2176407 | 2.2176632 | 0.00000 | 1.0e-05 | pass |
-| `include` | Earlier results held fixed | 0.9768184 | 0.9768182 | 0.02493 | 5.2e-06 | explained |
-| `linear` | Linear column densities | 1.0286780 | 1.0286775 | 0.06560 | 1.4e-04 | explained |
-| `lyman` | Saturated H I: Ly-alpha and Ly-beta together | 1.0402933 | 1.0402924 | 0.00044 | 8.8e-07 | pass |
-| `damped` | Damped Ly-alpha line | 1.0176633 | 1.0176638 | 0.19253 | 2.5e-05 | explained |
-| `thermal` | C IV and Si IV tied, with b thermally scaled | 1.1101548 | 1.1017138 | n/a | 3.9e-05 | explained |
-| `assumed` | C IV and Si IV tied, turbulence assumed | 0.9081633 | 0.9081724 | 0.00071 | 1.0e-05 | explained |
-| `turbulent` | C IV and Si IV tied: turbulence and temperature solved for | 0.9105718 | 0.9105810 | 0.00071 | 1.0e-05 | pass |
+| `errors` | Error estimates and statistics without fitting | 2.2176407 | 2.2176623 | 0.00000 | 9.7e-06 | pass |
+| `include` | Earlier results held fixed; VPFIT's derivatives | 0.9768184 | 0.9768245 | 0.00683 | 5.2e-06 | pass |
+| `linear` | Linear column densities | 1.0286738 | 1.0286775 | 0.00444 | 9.6e-05 | pass |
+| `lyman` | Saturated H I: Ly-alpha and Ly-beta together | 1.0402933 | 1.0402924 | 0.00041 | 8.6e-07 | pass |
+| `damped` | Damped Ly-alpha line | 1.0176633 | 1.0176633 | 0.01437 | 5.9e-08 | pass |
+| `kramers` | Kramers-Heisenberg profile: errors and statistics at the best fit | 1.0401689 | 1.0401963 | 0.00000 | 2.6e-05 | pass |
+| `scaling` | Internal scaling of log N and other step sizes | 1.0286738 | 1.0286775 | 0.00022 | 3.6e-06 | pass |
+| `thermal` | C IV and Si IV tied, with b thermally scaled; VPFIT's derivatives | 1.1101548 | 1.1106342 | 0.10229 | 4.0e-05 | explained |
+| `assumed` | C IV and Si IV tied, turbulence assumed; VPFIT's derivatives | 0.9081633 | 0.9081723 | 0.00083 | 9.9e-06 | pass |
+| `turbulent` | C IV and Si IV tied: turbulence and temperature solved for | 0.9105718 | 0.9105809 | 0.00071 | 9.9e-06 | pass |
 
 | Other output | Largest difference | Status |
 |---|---|---|
-| Generated Voigt profile (gp) | 2.5e-06 flux | pass |
-| Divide by continuum (dc) | 3.8e-06 flux | pass |
-| Multiply data and errors (dx) | 4.4e-16 flux | pass |
-| Constant error (ec) | 0 flux | pass |
-| Raise errors in line cores (me) | 5e-12 flux | pass |
-| Boxcar smoothing (sm) | 2.2e-16 flux | pass |
-| Rest wavelengths (zr) | 3.3e-07 flux | pass |
-| Scale wavelengths (wx) | 5e-07 flux | pass |
-| Truncate (le) | 0 flux | pass |
+| Generated Voigt profile (gp) | 2.5e-06 | pass |
+| Divide by continuum (dc) | 3.8e-06 | pass |
+| Divide by continuum with a threshold (dc p1) | 3.8e-06 | pass |
+| Multiply by continuum (mc) | 2.5e-06 | pass |
+| Unit continuum (un) | 0 | pass |
+| Exponential of the continuum (de) | 2.5e-06 | pass |
+| Data minus continuum (dm d=d-c) | 2.5e-06 | pass |
+| Data times continuum (dm d=d*c) | 2.5e-06 | pass |
+| Multiply data and errors (dx) | 4.4e-16 | pass |
+| Add a constant (d+) | 2.2e-16 | pass |
+| Copy continuum to data (cy cd) | 2.5e-06 | pass |
+| Copy data to continuum (cy dc) | 0 | pass |
+| Constant error (ec) | 0 | pass |
+| Set error and fluctuations (se) | 0 | pass |
+| Error from the data (el) | 5e-10 | pass |
+| Errors times a function of wavelength (em) | 4e-12 | pass |
+| Raise errors in line cores (me) | 5e-12 | pass |
+| Flag large errors (te) | 5e-12 | pass |
+| Scale the fluctuations (rx) | 0 | pass |
+| Flag bad pixels (bd) | 4.3e-10 | pass |
+| Replace flagged data (db) | 0 | pass |
+| Interpolate errors across flags (ie) | 4.3e-10 | pass |
+| Boxcar smoothing, odd width (sm 5) | 2.2e-16 | pass |
+| Boxcar smoothing, even width (sm 4) | 2.2e-16 | pass |
+| Running median (mf 21) | 2.2e-16 | pass |
+| Running median with a lower quantile (mf 21 0.3) | 2.2e-16 | pass |
+| Store and recall (st, rc) | 0 | pass |
+| Store and swap (st, sw) | 0 | pass |
+| Truncate (le) | 0 | pass |
+| Rest wavelengths (zr) | 3.3e-07 | pass |
+| Saved wavelength scale (zr p1 n, zr p1 b) | 5e-07 | pass |
+| Scale wavelengths (wx) | 5e-07 | pass |
+| Wavelength coefficients (wa) | 3.7e-10 | pass |
+| Linear wavelengths, truncated (wl) | 0 | pass |
+| Linear wavelengths, extended (wl) | 0 | pass |
+| Log-linear wavelengths (wl) | 5e-07 | pass |
+| Wavelengths from velocities (vw) | 5e-07 | pass |
+| Black body in mJy (bb) | 7e-05 (relative) | pass |
+| Redshift search, near the true value (zt) | 4.4e-16 | pass |
+| Commands from a file (<) | 4.4e-16 | pass |
+| Reads an IRAF .imh image, version 1 | 5e-10 | pass |
+| Reads an IRAF .imh image, version 2 | 5e-10 | pass |
+| Kramers-Heisenberg, 1032-1100 A at rest, log N = 20.5 | 4.2e-06 flux | pass |
+| Kramers-Heisenberg, 1032-1100 A at rest, log N = 21.5 | 4e-05 flux | pass |
+| Kramers-Heisenberg, 1032-1100 A at rest, log N = 22.5 | 0.0002 flux | pass |
+| Kramers-Heisenberg, 1100-1200 A at rest, log N = 20.5 | 5.1e-07 flux | pass |
+| Kramers-Heisenberg, 1100-1200 A at rest, log N = 21.5 | 4.8e-06 flux | pass |
+| Kramers-Heisenberg, 1100-1200 A at rest, log N = 22.5 | 3.4e-05 flux | pass |
+| Kramers-Heisenberg, 1230-1330 A at rest, log N = 20.5 | 5.6e-06 flux | pass |
+| Kramers-Heisenberg, 1230-1330 A at rest, log N = 21.5 | 3.3e-05 flux | pass |
+| Kramers-Heisenberg, 1230-1330 A at rest, log N = 22.5 | 5.5e-05 flux | pass |
+| Mean depth and its error (tm) | 7.4e-12 | pass |
+| Printed wavelengths (pw) | 0 A | pass |
 | Equivalent width (ew) | 0 A | pass |
 | Column density upper limit (uc) | 0 dex | pass |
 | Fitted profile of the basic case | 1.1e-05 flux | pass |
+| Total chi-squared of many fits (chisum26) | identical | pass |
+| Insert lines into a file (ginsert) | identical | pass |
+| Edit a FITS header (rhedit) | identical | pass |
 
 Understood differences:
 
-* `include`: the original's errors are up to 4% smaller, and a direct chi-squared scan gives values 2 to 5% larger than those of pyvpfit (parameters differ by 0.0249 (limit 0.02); error estimates differ by 0.0377 (limit 0.01)).
-* `linear`: the original stops at a slightly higher chi-squared when columns are linear; use logs (parameters differ by 0.0656 (limit 0.02); error estimates differ by 0.102 (limit 0.01); quality statistics differ by 0.0535 (limit 0.005)).
-* `damped`: far damping wings of the original are 0.065% below the exact Voigt function, which moves log N by 0.0003; b is unconstrained by such a line (parameters differ by 0.193 (limit 0.02)).
-* `thermal`: the original does not terminate: it stalls at a higher chi-squared; its last iteration is shown (chi-squared differ by 0.0076 (limit 0.0001)).
-* `assumed`: the original's error on b is 20% smaller; a direct chi-squared scan gives the pyvpfit value (error estimates differ by 0.241 (limit 0.01)).
+* `thermal`: the original never stops: it circles close to this solution; its last iteration is shown (parameters differ by 0.102 (limit 0.02); chi-squared differ by 0.000432 (limit 0.0001)).
 
 Parameters of the `basic` case, with 1σ errors:
 
@@ -115,9 +160,8 @@ Parameters of the `basic` case, with 1σ errors:
 | 2 (C IV) | log N | 12.87240 ± 0.04971 | 12.87240 ± 0.04971 | 0.00006 |
 <!-- comparison:end -->
 
-Not everything has been compared: see
-[Differences from VPFIT](https://dutta-alankar.github.io/pyvpfit/differences.html) for what is left out, and for the
-Kramers–Heisenberg option, whose results are known to differ.
+[Differences from VPFIT](https://dutta-alankar.github.io/pyvpfit/differences.html) lists the conventions that
+pyvpfit follows, the points where it differs on purpose, and what could not be compared.
 
 ## Development
 

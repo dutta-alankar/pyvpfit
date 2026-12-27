@@ -10,7 +10,6 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import median_filter
 
 from . import __version__, absorption
 from .atomdata import AtomTable, Line, ion_name, is_number, pop_ion, to_float
@@ -29,32 +28,32 @@ COMMANDS = {
     "ab": "find absorption lines (p1: output file, default fort.9)",
     "ad": "linearize and add the current spectrum to the running sum (weight 1/err^2)",
     "at": "change atomic data file (p2 'short': stop at the supplementary section)",
-    "bb": "black-body spectrum into data",
-    "bd": "flag channels p1 to p2 as bad",
+    "bb": "black-body spectrum of given magnitude (bands U to K), in mJy or flam",
+    "bd": "flag channels p1 to p2 as bad, and interpolate the data across them",
     "bl": "Doppler parameter limits (p1 p2)",
     "ct": "text to append to region lines",
     "cy": "copy arrays (from, to); also cp",
     "da": "data to ASCII file (default fort.16)",
-    "db": "replace bad data by a local mean",
-    "dc": "divide data by continuum (p1: low threshold)",
+    "db": "replace bad data by the last good value",
+    "dc": "divide data by continuum, or by p1 (default 0.002) where it is lower",
     "de": "data = exp(-continuum)",
     "dm": "data arithmetic",
     "dx": "multiply data, error, continuum by p1",
     "d+": "add a constant to data and continuum",
     "ec": "set error to a constant",
     "el": "error = max(sqrt(data), p1*continuum)",
-    "em": "multiply error by p1+p2*wavelength",
+    "em": "multiply error by p1+p2*wavelength and rms by p3+p4*wavelength (p5 p6: range)",
     "ew": "equivalent width between wavelengths p1 and p2",
     "fq": "list data files (p1: extension)",
-    "gm": "generate metal lines for the systems in a file",
+    "gm": "list metal lines of the systems in a file, and write plot commands to tempmet.junk",
     "gp": "generate Voigt profiles in continuum",
     "hd": "correct data for dust using a Balmer or Paschen ratio",
     "he": "list commands (he all for every one)",
-    "ie": "interpolate over zero or bad errors",
+    "ie": "interpolate the error array over zero or bad values",
     "le": "set data length",
     "mc": "multiply data by continuum",
     "me": "modify error arrays (raise errors near zero flux)",
-    "mf": "running median of data to continuum",
+    "mf": "running median of data to continuum (p1: pixels, p2: quantile [0.5])",
     "mu": "run a command template on each file in a list",
     "no": "add noise",
     "pc": "close the plot (p1 p2: nx ny)",
@@ -70,12 +69,12 @@ COMMANDS = {
     "rs": "re-read the setup file",
     "rx": "multiply rms by p1",
     "se": "set error and rms",
-    "sm": "boxcar smooth (p1 pixels)",
+    "sm": "boxcar smooth the data (p1 pixels, rounded up to odd)",
     "st": "store data",
     "sw": "swap with stored data",
     "sz": "stack data at the redshifts in a file",
     "te": "flag data with error above p1 as bad",
-    "tf": "tick marks for the regions in a file",
+    "tf": "mean transmitted flux in the regions of a file (p2 p3: range), and tick marks",
     "tm": "mean of 1-data/continuum between p1 and p2",
     "tp": "stacked velocity plot (p1: list, p2: redshift)",
     "uc": "column density upper limit",
@@ -83,13 +82,13 @@ COMMANDS = {
     "un": "unit continuum",
     "vw": "velocities to wavelengths",
     "wa": "reset wavelength coefficients",
-    "wl": "new linear wavelength array",
+    "wl": "new linear wavelength array (base, increment, length, log)",
     "wr": "write FITS (p2: UV, er, rm, co, wa)",
     "wt": "write ASCII (p2: a for rms as well)",
     "ww": "write wavelengths to FITS",
     "wx": "multiply wavelengths by p1",
     "zr": "to rest wavelengths (p1: redshift, p2: n save, b use saved)",
-    "zt": "search for pairs of lines at a common redshift",
+    "zt": "search for lines at a common redshift; data become mean depth against redshift",
     "<": "take commands from a file",
 }
 ALIASES = {"rea": "rd", "plo": "pg", "cur": "pg", "voi": "gp", "gen": "gp", "abs": "ab", "fit": "fq", "exp": "qu"}
@@ -115,16 +114,38 @@ ME_TEXT = """ Modify error & expected fluctuations:
 #: Case B intrinsic ratios to H-beta, with rest wavelengths in microns
 CASE_B = {"Ha": (0.6563, 2.86), "Pa": (1.8751, 0.332)}
 #: Photometric bands: effective wavelength (A) and zero-magnitude f_lambda (erg/s/cm2/A)
+#: Photometric bands: central wavelength (microns) and flux density of magnitude zero (Jy)
 BANDS = {
-    "U": (3600, 4.18e-9),
-    "B": (4380, 6.32e-9),
-    "V": (5450, 3.63e-9),
-    "R": (6410, 2.18e-9),
-    "I": (7980, 1.13e-9),
-    "J": (12200, 3.15e-10),
-    "H": (16300, 1.14e-10),
-    "K": (21900, 3.96e-11),
+    "U": (0.36, 1810.0),
+    "B": (0.44, 4260.0),
+    "V": (0.55, 3640.0),
+    "R": (0.64, 3080.0),
+    "I": (0.79, 2550.0),
+    "J": (1.20, 1640.0),
+    "H": (1.64, 1030.0),
+    "K": (2.20, 650.0),
 }
+
+
+def running_quantile(values: np.ndarray, half: int, fraction: float) -> np.ndarray:
+    """Quantile in a window of ``half`` pixels either side, shrinking to 5 and 3 pixels at the ends."""
+    n = len(values)
+    out = np.empty(n)
+    half = min(half, (n - 1) // 2)
+
+    def rank(size: int) -> int:
+        return min(max(int(fraction * size + 0.5) - 1, 0), size - 1) if fraction != 0.5 else size // 2
+
+    if half < 1:
+        return values.copy()
+    windows = np.lib.stride_tricks.sliding_window_view(values, 2 * half + 1)
+    out[half : n - half] = np.partition(windows, rank(2 * half + 1), axis=1)[:, rank(2 * half + 1)]
+    for i in [*range(half), *range(n - half, n)]:
+        edge = min(i, n - 1 - i)
+        reach = max(edge, 1) if edge != 1 else min(half, 2)
+        middle = i if edge > 1 else (reach if i < n / 2 else n - 1 - reach)
+        out[i] = np.sort(values[max(0, middle - reach) : middle + reach + 1])[rank(2 * reach + 1)]
+    return out
 
 
 def extinction_curve(microns: np.ndarray) -> np.ndarray:
@@ -396,18 +417,20 @@ class Rdgen:
         self.data.cont = np.ones_like(self.data.flux)
 
     def do_dc(self, args) -> None:
+        """Divide by the continuum, or by the threshold (default 0.002) where the continuum is lower."""
         s, low = self.data, to_float(args[0]) if args else 0.0
+        low = low if low > 0 else 0.002
+        divisor = np.maximum(s.cont, low)
         ok = s.cont > low
-        safe = np.where(ok, s.cont, 1)
-        s.flux = np.where(ok, s.flux / safe, 0)
+        s.flux = s.flux / divisor
         for name in ("err", "rms"):
             value = getattr(s, name)
-            setattr(s, name, np.where(ok, np.where(value > 0, value / safe, value), BAD))
+            setattr(s, name, np.where(ok, np.where(value > 0, value / divisor, value), BAD))
         s.cont = np.ones_like(s.flux)
 
     def do_mc(self, _args) -> None:
-        cont = self.data.cont.copy()
-        self._scale(cont, ("flux", "err", "rms"))
+        """Multiply the data by the continuum; as in RDGEN the errors stay as they are."""
+        self.data.flux = self.data.flux * self.data.cont
 
     def do_de(self, _args) -> None:
         self.data.flux = np.exp(-self.data.cont)
@@ -424,7 +447,6 @@ class Rdgen:
         options: dict[str, Callable] = {
             "d=d-c": lambda: s.flux - s.cont,
             "d=d+c": lambda: s.flux + s.cont,
-            "d=d*c": lambda: s.flux * s.cont,
             "d=c-d": lambda: s.cont - s.flux,
             "d=e/c": lambda: s.err / safe,
             "d=r/c": lambda: s.rms / safe,
@@ -432,7 +454,9 @@ class Rdgen:
             "d=d*w": lambda: s.flux * s.wave,
             "d=d/w": lambda: s.flux / s.wave,
         }
-        if text in options:
+        if text == "d=d*c":
+            self._scale(s.cont.copy(), ("flux", "err", "rms"))
+        elif text in options:
             s.flux = options[text]()
         elif text[:4] in ("c=c*", "c=c+") and is_number(text[4:]):
             number = to_float(text[4:])
@@ -441,36 +465,36 @@ class Rdgen:
             raise ValueError(f"unknown operation {text}")
 
     def do_sm(self, args) -> None:
-        width = int(to_float(args[0])) if args else 3
+        """Boxcar smoothing of the data; as in RDGEN the error arrays are not changed."""
+        width = (int(to_float(args[0])) if args else 3) // 2 * 2 + 1  # even widths are rounded up
         s = self.data
-        kernel = np.ones(width)
         good = s.good.astype(float)
-        weight = np.maximum(np.convolve(good, kernel, "same"), 1e-30)
-        s.flux = np.convolve(s.flux * good, kernel, "same") / weight
-        for name in ("err", "rms"):
-            value = getattr(s, name)
-            smooth = np.sqrt(np.convolve(np.where(good > 0, value, 0) ** 2, kernel, "same")) / weight
-            setattr(s, name, np.where(good > 0, smooth, value))
+
+        def total(values: np.ndarray) -> np.ndarray:
+            return np.convolve(values, np.ones(width))[width // 2 : width // 2 + len(values)]
+
+        s.flux = total(s.flux * good) / np.maximum(total(good), 1e-30)
         self.out(f" Boxcar smoothing: {width:11d}  pixels")
 
     def do_mf(self, args) -> None:
-        """Running median (p1 pixels); data more than p2 sigma below it are then excluded."""
+        """Running median over p1 pixels, plus the running p2 quantile (0.5) of what it leaves."""
         s = self.data
-        width = int(to_float(args[0])) | 1 if args else 101
-        s.cont = median_filter(s.flux, width, mode="nearest")
-        if len(args) > 1:
-            for _ in range(5):
-                clipped = np.where(s.flux < s.cont - to_float(args[1]) * np.abs(s.err), s.cont, s.flux)
-                s.cont = median_filter(clipped, width, mode="nearest")
+        if not args:
+            self.out(" Median length (pixels) [NO DEFAULT], fraction [0.5]")
+            return
+        half = max(int(to_float(args[0])) // 2, 1)
+        fraction = to_float(args[1]) if len(args) > 1 else 0.5
+        fraction = fraction if 0 < fraction < 1 else 0.5
+        first = running_quantile(s.flux, half, 0.5)
+        s.cont = first + running_quantile(s.flux - first, half, fraction)
 
     def do_db(self, _args) -> None:
+        """Replace flagged data by the last good value before them."""
         s = self.data
-        bad = np.flatnonzero(~s.good)
-        for k in bad:
-            near = slice(max(0, k - 10), k + 11)
-            use = s.good[near]
-            if use.any():
-                s.flux[k] = s.flux[near][use].mean()
+        good = np.flatnonzero(s.good)
+        if len(good):
+            previous = np.searchsorted(good, np.arange(len(s)), side="right") - 1
+            s.flux = np.where(s.good, s.flux, s.flux[good[np.maximum(previous, 0)]])
 
     def do_le(self, args) -> None:
         n, s = int(to_float(args[0])), self.data
@@ -564,25 +588,24 @@ class Rdgen:
         if not args or to_float(args[0]) <= 0:
             self.out(" TE: data points with error greater than the value given are flagged as bad")
             return
-        self._flag(self.data.err > to_float(args[0]))
+        self.data.err = np.where(self.data.err > to_float(args[0]), BAD, self.data.err)
 
     def do_bd(self, args) -> None:
-        mask = np.zeros(len(self.data), bool)
+        """Flag pixels p1 to p2 as bad, and interpolate the data across them."""
+        s, pixels = self.data, np.arange(len(self.data))
         first = int(to_float(args[0]))
-        mask[first - 1 : int(to_float(args[1])) if len(args) > 1 else first] = True
-        self._flag(mask)
-
-    def _flag(self, mask: np.ndarray) -> None:
-        self.data.err = np.where(mask, BAD, self.data.err)
-        self.data.rms = np.where(mask, BAD, self.data.rms)
+        last = int(to_float(args[1])) if len(args) > 1 else first
+        mask = (pixels >= first - 1) & (pixels <= last - 1)
+        if mask.any() and not mask.all():
+            s.flux = np.where(mask, np.interp(pixels, pixels[~mask], s.flux[~mask]), s.flux)
+        s.err, s.rms = np.where(mask, BAD, s.err), np.where(mask, BAD, s.rms)
 
     def do_ie(self, _args) -> None:
+        """Interpolate the error array (not the fluctuations) across bad values."""
         s = self.data
-        for name in ("err", "rms"):
-            value = getattr(s, name)
-            ok = value > 0
-            if ok.any():
-                setattr(s, name, np.where(ok, value, np.interp(s.wave, s.wave[ok], value[ok])))
+        ok = s.err > 0
+        if ok.any():
+            s.err = np.where(ok, s.err, np.interp(s.wave, s.wave[ok], s.err[ok]))
 
     # ---- wavelengths ----------------------------------------------------------------
 
@@ -601,23 +624,22 @@ class Rdgen:
             self.data.wave = np.polynomial.polynomial.polyval(np.arange(1, len(self.data) + 1), c)
 
     def do_wl(self, args) -> None:
+        """Set linear (or log-linear) wavelengths; a longer array is padded with flagged zeros."""
         c = (
             args
             or self.prompt(" base, increment, length[,log]? (one line) <CR> for no action").replace(",", " ").split()
         )
         if len(c) < 2:
             return
-        n = int(to_float(c[2])) if len(c) > 2 else len(self.data)
+        old = self.data
+        n = max(int(to_float(c[2])), 200) if len(c) > 2 and is_number(c[2]) else len(old)
         wave = to_float(c[0]) + to_float(c[1]) * np.arange(1, n + 1)
-        wave = 10**wave if len(c) > 3 else wave
-        ones = np.ones(n)
-        old = self.spec
-        self.spec = Spectrum(wave, ones, ones * 0.01, None, ones, filename=old.filename if old else "")
-        if old is not None:
-            self.spec.resolution = old.resolution
-            m = min(n, len(old))
-            for name in ("flux", "err", "rms", "cont"):
-                getattr(self.spec, name)[:m] = getattr(old, name)[:m]
+        wave = 10**wave if not is_number(c[-1]) else wave
+        m = min(n, len(old))
+        flux, err, rms, cont = (
+            np.concatenate([getattr(old, name)[:m], np.zeros(n - m)]) for name in ("flux", "err", "rms", "cont")
+        )
+        self.spec = Spectrum(wave, flux, err, rms, cont, filename=old.filename, resolution=old.resolution)
 
     def do_wx(self, args) -> None:
         factor = to_float(args[0])
@@ -625,13 +647,13 @@ class Rdgen:
         self.out(f" Workspace wavelengths multiplied by {factor:.12f}")
 
     def do_vw(self, args) -> None:
-        p = [
-            to_float(t)
-            for t in (
-                args or self.prompt(" Enter reference wavelength, velocity offset if any").replace(",", " ").split()
-            )
-        ]
-        self.data.wave = p[0] * (1 + (self.data.wave + (p[1] if len(p) > 1 else 0)) / C_KMS)
+        """Turn a velocity scale (km/s) into wavelengths, with the relativistic Doppler formula."""
+        reply = args or self.prompt(" Enter reference wavelength, velocity offset if any").replace(",", " ").split()
+        reference = to_float(reply[0])
+        beta = (self.data.wave + (to_float(reply[1]) if len(reply) > 1 else 0.0)) / C_KMS
+        if np.abs(beta).max() >= 1:
+            raise ValueError("the present scale is not a velocity in km/s")
+        self.data.wave = reference * np.sqrt((1 + beta) / (1 - beta))
 
     def do_zr(self, args) -> None:
         if not args:
@@ -670,11 +692,18 @@ class Rdgen:
             self.out(" Wavelength range not specified")
             return
         s = self.data
-        cut = (s.wave >= to_float(args[0])) & (s.wave <= to_float(args[1])) & s.good
-        depth = 1 - s.flux[cut] / s.cont[cut]
+        first, last = (int(np.abs(s.wave - to_float(a)).argmin()) for a in args[:2])
+        cut = s.good & (np.arange(len(s)) >= first) & (np.arange(len(s)) <= last)
+        count = int(cut.sum())
+        if not count:
+            raise ValueError("no acceptable data in the range")
+        depth = float((1 - s.flux[cut] / s.cont[cut]).mean())
+        error = float(np.sqrt(((s.err[cut] / s.cont[cut]) ** 2).sum())) / count
         self.out(
-            f" mean (1-data/continuum) {depth.mean():.6f} +/- {depth.std() / np.sqrt(len(depth)):.6f};"
-            f" effective optical depth {-np.log(max(1 - depth.mean(), 1e-30)):.6f}"
+            f"{first + 1:12d}{last + 1:12d}   ({len(s):12d} )\n Straight average of acceptable data points:\n"
+            f" <1-data/cont>= {depth:.10f} ,  err= {error:.10f}\n"
+            f"    mean error/pix= {float((s.err[cut] / s.cont[cut]).mean()):.10f}  npts= {count}\n"
+            f" effective optical depth {-np.log(max(1 - depth, 1e-30)):.6f}"
         )
 
     def do_uc(self, args) -> None:
@@ -820,21 +849,21 @@ class Rdgen:
             s.cont = absorption.absorption_profile(s.wave, comps, table, resolution, nsub, s.cont)
 
     def do_gm(self, args) -> None:
-        """List the lines of every system in a file that fall within the data."""
+        """List the metal lines within the data; write ``tempmet.junk`` with plot commands per system."""
         name = args[0] if args else self.prompt(" Accumulated redshift file?")
         if not name:
             return
         self.comps = [c for c in read_components(name) if c.kind == "line" and c.ion != ("H", "I")]
         low, high = self.data.wave[0], self.data.wave[-1]
         rows = sorted(
-            (x.wave * (1 + c.z), c, x)
-            for c in self.comps
-            for x in self.table.ion(*c.ion)
-            if x.f > 1e-10 and low <= x.wave * (1 + c.z) <= high
+            ((x.wave * (1 + c.z), c, x) for c in self.comps for x in self.table.ion(*c.ion) if x.f > 1e-10),
+            key=lambda row: row[0],
         )
         for wave, c, x in rows:
-            self.out(f"{wave:12.4f}  {ion_name(*c.ion):<6}{x.wave:12.4f}{c.z:12.6f}{c.N:9.3f}{c.b:8.2f}")
-        self.state.presets([])
+            if low <= wave <= high:
+                self.out(f"{wave:12.4f}  {ion_name(*c.ion):<6}{x.wave:12.4f}{c.z:12.6f}{c.N:9.3f}{c.b:8.2f}")
+        Path("tempmet.junk").write_text("".join(f"pp z {c.z:10.6f}\npg\n" for c in self.comps))
+        self.out(' written to tempmet.junk: "< tempmet.junk" steps through the systems')
 
     def do_no(self, args) -> None:
         reply = self.prompt(" random number seed")
@@ -863,26 +892,36 @@ class Rdgen:
         s.rms = s.err.copy()
 
     def do_bb(self, _args) -> None:
-        """Planck function in f_lambda, scaled to a magnitude if one is given."""
+        """Black body spectrum scaled to a magnitude, in mJy or erg/s/cm2/A."""
         reply = self.prompt(" Magnitude: band, value? (q or Q quit)").replace(",", " ").split()
-        if reply and reply[0].lower() == "q":
+        if not reply or reply[0].lower() == "q":
             return
+        band = "K" if is_number(reply[0]) else reply[0].upper()
+        magnitude = next((to_float(t) for t in reply if is_number(t)), 0.0)
+        if band not in BANDS:
+            raise ValueError(f"unknown band {band}; use one of {' '.join(BANDS)}")
         temp = to_float(self.prompt(" Temperature (K) ?"))
+        form = self.prompt(" Form for calculated spectrum [mJy], or flam").strip().lower()
 
-        def planck(wave):
-            cm = np.asarray(wave, float) * 1e-8
-            return 1.1910429e-5 / cm**5 / np.expm1(np.minimum(1.4387769 / (cm * temp), 700)) * 1e-8
+        def planck(microns):
+            microns = np.asarray(microns, float)
+            return microns**-3 / np.expm1(np.minimum(14387.769 / (microns * temp), 700))
 
-        flux = planck(self.data.wave)
-        if len(reply) > 1 and reply[0].upper() in BANDS:
-            centre, zero = BANDS[reply[0].upper()]
-            flux = flux * zero * 10 ** (-0.4 * to_float(reply[1])) / planck(centre)
+        centre, zero = BANDS[band]
+        flux = 1e3 * zero * 10 ** (-0.4 * magnitude) * planck(self.data.wave / 1e4) / planck(centre)
+        if form.startswith("fl"):
+            flux = flux * 1e-26 * C_KMS * 1e13 / self.data.wave**2
         self.data.flux = flux
 
     def do_hd(self, _args) -> None:
-        reply = self.prompt(" ratio: Ha value or Pa value (relative to H-beta) [Ha 2.86]").replace(",", " ").split()
-        name = reply[0][:2].capitalize() if reply and not is_number(reply[0]) else "Ha"
-        value = next((to_float(t) for t in reply if is_number(t)), 2.86)
+        """Correct for dust using the Balmer (or Paschen) decrement."""
+        self.out(" Case B recombination, 10^4 K")
+        reply = self.prompt(" Ha/Hb, Pa/Hb observed? (0 if not measured) [2.86]").replace(",", " ").split()
+        values = [to_float(t) for t in reply if is_number(t)]
+        name = "Pa" if len(values) > 1 and not values[0] else "Ha"
+        if reply and not is_number(reply[0]):
+            name = reply[0][:2].capitalize()
+        value = next((v for v in values if v > 0), 2.86)
         micron, intrinsic = CASE_B[name]
         curve = extinction_curve(np.array([0.4861, micron]))
         av = 2.5 * np.log10(value / intrinsic) / float(curve[0] - curve[1])
@@ -982,6 +1021,22 @@ class Rdgen:
         for value, redshift in sorted(found, reverse=True)[:50]:
             self.out(f" z ={redshift:11.6f}   least significant line {value:8.2f} sigma")
         self.out(f"{len(found):6d}  candidate redshifts")
+        z = z0 + dz * np.arange(int((z1 - z0) / dz * (1 - 1e-9)))
+        if len(z) <= 2_000_000:
+            smooth = np.convolve(depth, box / len(box), "same")
+            total, seen, share = np.zeros((3, len(z)))
+            above = np.convolve(depth > threshold * np.sqrt(var), box / len(box), "same")
+            for line in lines:
+                wave = line.wave * (1 + z)
+                right = np.clip(np.searchsorted(s.wave, wave), 1, len(s) - 1)
+                near = right - (wave - s.wave[right - 1] < s.wave[right] - wave)
+                inside = (wave >= low) & (wave <= high)
+                total += np.where(inside, smooth[near], 0)
+                share += np.where(inside, above[near], 0)
+                seen += inside
+            count = np.maximum(seen, 1)
+            self.spec = Spectrum(z, total / count, np.maximum(share / count, 1e-10), filename=s.filename)
+            self.out(" data array replaced: redshift, mean depth, fraction of pixels above the threshold")
 
     # ---- plots ----------------------------------------------------------------------
 
@@ -1070,11 +1125,23 @@ class Rdgen:
         self.plotter.show(self.state, self.out)
 
     def do_tf(self, args) -> None:
-        """Mark the lines of a fit file that lie within a wavelength range."""
-        name = args[0] if args else self.prompt("Regions input file,wavelength limits?").split(",")[0]
-        sets = read_start(name, self.setup.novars)
+        """Mean transmitted flux over the regions of a fit file, and mark its lines."""
+        reply = args or self.prompt("Regions input file,wavelength limits?").replace(",", " ").split()
+        limits = [to_float(t) for t in reply[1:] if is_number(t)]
+        low, high = (*limits, 0.0, 1e20)[:2] if not limits else (limits[0], limits[1] if len(limits) > 1 else 1e20)
+        sets = read_start(reply[0], self.setup.novars)
         self.comps = [c for f in sets for c in f.components if c.kind == "line"]
+        s = self.data
+        inside = np.zeros(len(s), bool)
+        for region in (r for f in sets for r in f.regions):
+            inside |= (s.wave >= region.low) & (s.wave <= region.high)
+        inside &= s.good & (s.wave >= low) & (s.wave <= high) & (s.cont > 0)
+        count = int(inside.sum())
         self.out(f"{len(self.comps):6d}  ions marked")
+        if count:
+            total = float((s.flux[inside] / s.cont[inside]).sum())
+            self.out(f" sum e^-t= {total:14.6E} for {count:11.1f} bins")
+            self.out(f" Ave e^-t= {total / count:11.6f} taueff= {-np.log(max(total / count, 1e-30)):11.6f}")
 
 
 def resample(spec: Spectrum, grid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

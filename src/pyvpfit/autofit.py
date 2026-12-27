@@ -213,7 +213,9 @@ class AutoFitter:
             significance[max(0, k - int(2 * width)) : k + int(2 * width) + 1] = 0.0
         up, down = int(np.argmax(significance)), int(np.argmin(significance))
         marks = result.model.ticks(region, result.values)
-        if marks and -significance[down] > self.setup.adsplit * max(significance[up], 1.0):
+        # split a line only where the fit is too deep by at least absigp sigma
+        too_deep = -significance[down]
+        if marks and too_deep > max(self.setup.adsplit * max(significance[up], 1.0), self.setup.absigp):
             return self._split(result, region, comps, marks, region.wave[down])
         if significance[up] <= 0:
             return None

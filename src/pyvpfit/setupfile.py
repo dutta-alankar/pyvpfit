@@ -9,7 +9,6 @@ from pathlib import Path
 from .atomdata import is_number, pop_ion, to_float
 
 #: Options that are read but change nothing; the user is told so
-NO_EFFECT = {"distortion", "absigp", "lognscale"}
 
 
 @dataclass
@@ -66,6 +65,9 @@ class Setup:
     nsubmax: int = 11
     nfwhmp: float = 7
     khspec: float | None = None  # off unless requested, as in VPFIT
+    khform: str = "vpfit"  # or "standard": the textbook dispersion formula
+    vpfitderivs: bool = False  # True: the approximate derivatives of VPFIT for tied widths and fixed lines
+    exactdamping: bool = False  # True: exact speed of light in the damping parameter
     fbfn: tuple[str, float] | None = None
     distortion: tuple[float, list[str]] | None = None
     # output
@@ -108,8 +110,6 @@ class Setup:
         if key == "at":
             self.plot_commands.append(raw.strip())
             return
-        if key in NO_EFFECT:
-            self.unknown.append(raw.strip())
         nums: list[float] = []
         for token in args:
             if not is_number(token):
@@ -139,7 +139,9 @@ class Setup:
         elif key in ("zerolevels", "contlevels", "adcontf", "adzerof"):
             setattr(self, key, tuple(nums) or None)
         elif key == "khspec":
-            self.khspec = None if not first else (first if first > 25 else 10**first)
+            self.khspec = 1e19 if first is None else (first if first > 25 else 10**first) if first else None
+        elif key == "khform":
+            self.khform = "standard" if args and args[0].lower().startswith("st") else "vpfit"
         elif key == "guessline":
             element, level, rest = pop_ion(args)
             wave = to_float(rest[0]) if rest and is_number(rest[0]) else 0.0
@@ -148,7 +150,18 @@ class Setup:
             el1, lev1, rest = pop_ion(args)
             el2, lev2, rest2 = pop_ion(rest[1:])
             self.xlinks.append(((el1, lev1), to_float(rest[0]), (el2, lev2), to_float(rest2[0])))
-        elif key in ("turbulent", "nofix", "akaike", "date", "wr26fs", "wrcitn", "pcvals", "gcursor"):
+        elif key in (
+            "turbulent",
+            "nofix",
+            "akaike",
+            "date",
+            "wr26fs",
+            "wrcitn",
+            "pcvals",
+            "gcursor",
+            "exactdamping",
+            "vpfitderivs",
+        ):
             setattr(self, key, True)
         elif key in ("wr13s", "wr26s"):
             setattr(self, key, args[0] if args else None)
@@ -159,7 +172,7 @@ class Setup:
         elif key == "fbfn":
             self.fbfn = (args[0].lower(), nums_after(args, 1.0))
         elif key == "distortion":
-            self.distortion = (first or 0.0, [t for t in args[1:] if not is_number(t)])
+            self.distortion = (first or 1e-3, [t for t in args if not is_number(t)])
         elif key == "ill-co":
             pass  # the damped solver is always on
         elif key == "debug":

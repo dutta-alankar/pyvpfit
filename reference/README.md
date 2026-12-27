@@ -8,7 +8,7 @@ can be compiled and compared, and it is not included in the pyvpfit package.
 | File | Purpose |
 |---|---|
 | `make_spectra.py` | makes the synthetic test spectra in `cases/` without using pyvpfit |
-| `build_reference.py` | compiles VPFIT and RDGEN from the zip (gfortran, CFITSIO; plotting library replaced by stubs) |
+| `build_reference.py` | compiles VPFIT, RDGEN and three helper programs from the zip (gfortran, CFITSIO; plotting library replaced by stubs) |
 | `compare.py` | runs both programs on the same input; writes `results.json`, `comparison.md`, `comparison.rst` |
 | `figures.py` | draws the comparison figures |
 | `update_readme.py` | puts the latest table into the main README |

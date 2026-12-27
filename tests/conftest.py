@@ -44,3 +44,8 @@ def replies(monkeypatch):
     import io
 
     return lambda text: monkeypatch.setattr("sys.stdin", io.StringIO(text))
+
+
+@pytest.fixture
+def reference_cases():
+    return CASES

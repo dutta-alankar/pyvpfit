@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from pathlib import Path
 
 import numpy as np
 
@@ -10,7 +11,7 @@ from .atomdata import AtomTable, Line
 from .constants import C_KMS, LYA, LYMAN_LIMIT
 from .lsf import Resolution, convolve
 from .params import Values
-from .profiles import kh_ratio, line_tau, lyman_continuum
+from .profiles import KH_RANGE, VPFIT_DAMPING, kh_ratio, line_tau, lyman_continuum
 from .setupfile import Setup
 from .spectrum import Spectrum
 from .startfile import Component, RegionSpec
@@ -69,6 +70,30 @@ class Region:
         return self.rspec.low <= LYA * (1 + z) <= self.rspec.high
 
 
+def read_distortion(name: str) -> np.ndarray:
+    """Exposure settings: rows of lowest, central and highest wavelength (A), and exposure time."""
+    rows = [
+        [float(t) for t in raw.replace(",", " ").split()[:4]]
+        for raw in Path(name).read_text().splitlines()
+        if raw.strip() and raw.strip()[0] not in "!#"
+    ]
+    table = np.array([row for row in rows if len(row) == 4]).reshape(-1, 4)
+    if not len(table):
+        raise ValueError(f"{name}: no exposures (lowest, central, highest wavelength, time)")
+    if (table[:, 3] < 0).any():
+        raise ValueError(f"{name}: negative exposure time")
+    return table
+
+
+def distortion_offset(table: np.ndarray, wave: np.ndarray) -> np.ndarray:
+    """Exposure-weighted mean of (wavelength - central wavelength) over the settings covering it."""
+    low, centre, high, time = table.T[:, :, None]
+    weight = np.where((wave >= low) & (wave <= high), time, 0.0)
+    total = weight.sum(axis=0)
+    offset = (weight * (wave - centre)).sum(axis=0) / np.where(total > 0, total, 1)
+    return np.asarray(np.where(total > 0, offset, 0.0))
+
+
 class Model:
     """Evaluates the fitted flux in every region for given component parameters."""
 
@@ -85,6 +110,7 @@ class Model:
         self.regions, self.comps, self.table, self.setup = regions, comps, table, setup
         self.log_n, self.scale, self.emission = log_n, scale, emission
         self._cache: OrderedDict = OrderedDict()
+        self._patterns: dict[str, np.ndarray] = {}
         for comp in comps:
             if comp.kind == "line" and comp.ion not in table:
                 raise KeyError(f"{comp.element}{comp.level} is not in the atomic data table")
@@ -132,7 +158,7 @@ class Model:
 
         H I damping wings are always followed; other ions only above ``fcollallzn``.
         """
-        limit = 1e-4
+        limit = 1e-6
         if comp.ion != ("H", "I"):
             if not self.setup.fcollallzn or column * line.f < 10 ** self.setup.fcollallzn[0]:
                 return False
@@ -140,21 +166,56 @@ class Model:
         edge = region.edges[0] if line.wave * (1 + z) < region.edges[0] else region.edges[-1]
         return bool(column * line_tau(np.array([edge]), line, z, b)[0] > limit)
 
+    def _distortion(self, region: Region) -> np.ndarray | float:
+        """Distance (A) from the centre of the exposures, for a velocity shift linear in wavelength."""
+        if not any(c.kind == "distort" for c in self.comps):
+            return 0.0
+        files = self.setup.distortion[1] if self.setup.distortion else []
+        if not files:
+            raise ValueError("a ~~ entry needs the setup option: distortion step file1 [file2 ...]")
+        name = files[min(region.number, len(files)) - 1]
+        if name not in self._patterns:
+            self._patterns[name] = read_distortion(name)
+        return distortion_offset(self._patterns[name], region.sub)
+
+    def _kramers_heisenberg(self, wave: np.ndarray, z: float, b: float, voigt: np.ndarray) -> np.ndarray:
+        """Replace Voigt opacity where the Kramers-Heisenberg profile applies; needs the whole series."""
+        rest = wave / (1 + z)
+        inside = (rest >= KH_RANGE[0]) & (rest <= KH_RANGE[1])
+        if not inside.any():
+            return voigt
+        series = [line for line in self.table.ion("H", "I") if line.f > 1e-10]
+        total = np.zeros(int(inside.sum()))
+        for line in series:
+            total += line_tau(wave[inside], line, z, b)
+        out = voigt.copy()
+        out[inside] = total * kh_ratio(rest[inside], series, self.setup.khform == "standard")
+        return out
+
     def unit_tau(
-        self, region: Region, comp: Component, column: float, z: float, b: float, x4: float, shift: float
+        self,
+        region: Region,
+        comp: Component,
+        column: float,
+        z: float,
+        b: float,
+        x4: float,
+        shift: float,
+        slope: float = 0.0,
     ) -> np.ndarray | None:
         """Optical depth per unit column density of one component in one region."""
         lines = self._lines(region, comp, column, z, b)
         is_hi = comp.ion == ("H", "I")
         limit = is_hi and np.log10(max(column, 1)) >= self.setup.llscol and region.sub[0] < 913 * (1 + z)
-        if not lines and not limit:
+        kh = is_hi and self.setup.khspec is not None and column > self.setup.khspec
+        if not lines and not limit and not kh:
             return None
-        kh = is_hi and self.setup.khspec is not None and column >= self.setup.khspec
-        key = (id(region), comp.ion, z, b, x4, shift, comp.tx, kh, limit, len(lines))
+        key = (id(region), comp.ion, z, b, x4, shift, slope, comp.tx, kh, limit, len(lines))
         if key in self._cache:
             self._cache.move_to_end(key)
             return self._cache[key]
-        wave = region.sub / (1 + shift / C_KMS)
+        wave = region.sub / (1 + (shift + slope * self._distortion(region)) / C_KMS)
+        damping = 1.0 if self.setup.exactdamping else VPFIT_DAMPING
         tau = np.zeros_like(wave)
         for line in lines:
             rest = self._rest_wave(line, x4, comp.tx)
@@ -163,9 +224,9 @@ class Model:
                 if rest == line.wave
                 else Line(line.element, line.level, rest, line.f, line.gamma, line.mass, line.q)
             )
-            tau += line_tau(wave, moved, z, b)
+            tau += line_tau(wave, moved, z, b, damping)
         if kh:
-            tau *= kh_ratio(wave / (1 + z), self.table.ion("H", "I"))
+            tau = self._kramers_heisenberg(wave, z, b, tau)
         if limit:
             tau += lyman_continuum(wave / (1 + z), self._effective_limit())
         self._cache[key] = tau
@@ -186,6 +247,9 @@ class Model:
         shift = sum(
             values.b[i] for i, c in enumerate(self.comps) if c.kind == "shift" and region.covers(c, values.z[i])
         )
+        slope = sum(
+            values.N[i] for i, c in enumerate(self.comps) if c.kind == "distort" and c.region in (0, region.number)
+        )
         tau = np.zeros_like(region.sub) if region.preset is None else region.preset(region.sub)
         emitted = np.zeros_like(region.sub)
         for i, comp in enumerate(self.comps):
@@ -194,7 +258,7 @@ class Model:
             if comp.region and comp.region != region.number:
                 continue
             column = self.column(values.N[i])
-            unit = self.unit_tau(region, comp, column, values.z[i], values.b[i], values.x4[i], shift)
+            unit = self.unit_tau(region, comp, column, values.z[i], values.b[i], values.x4[i], shift, slope)
             if unit is None:
                 continue
             if self.emission or comp.element == "Em":

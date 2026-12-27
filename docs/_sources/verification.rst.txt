@@ -7,11 +7,15 @@ both programs on the same input, and rebuilds this page. The spectra are synthet
 .. image:: _static/differences.png
    :alt: Largest parameter difference for each test fit, in units of the error
 
-The ``thermal`` case is not in the figure, because VPFIT does not finish it.
+VPFIT does not finish the ``thermal`` case, so its last iteration is used, with the errors of pyvpfit.
 
 A fit passes if every parameter agrees within 0.02σ, every error within 1%, χ² within 1 part in 10⁴ and the quality
-statistics within 0.005. Independently, pyvpfit's model evaluated at the original's solution must give the same χ²
+statistics within 0.005 (0.02 for ``kramers``, where tiny changes of the model turn the sign of a few of its 4153
+residuals). Independently, pyvpfit's model evaluated at the original's solution must give the same χ²
 within 2 parts in 10⁴. Cases marked *explained* exceed one of the first limits for the reason stated; they do not
-count as agreement.
+count as agreement. Three cases use the pyvpfit option ``vpfitderivs``, as their titles say: with the default, correct
+derivatives the errors, or for ``thermal`` the solution, differ from VPFIT for the reasons in :doc:`differences`.
+
+The spectra compared for the Kramers–Heisenberg profile are the wings of single H I lines at three column densities.
 
 .. include:: generated/comparison.rst

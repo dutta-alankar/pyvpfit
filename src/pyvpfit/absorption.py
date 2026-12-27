@@ -125,7 +125,7 @@ def absorption_profile(
 
     n = len(wave)
     ones = np.ones(n)
-    setup = Setup(nsubmin=nsub, nsubmax=nsub, nchext=0, khspec=None)
+    setup = Setup(nsubmin=nsub, nsubmax=nsub, nchext=0, khspec=None, exactdamping=True)
     spec = Spectrum(wave, ones, ones, None, ones if cont is None else cont)
     region = Region(spec, RegionSpec("", 1, float(wave[0]), float(wave[-1])), resolution or Resolution(), setup, 1)
     region.set_sampling(nsub)

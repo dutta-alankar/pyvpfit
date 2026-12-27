@@ -1,8 +1,8 @@
 Setup file
 ==========
 
-One option per line; ``!`` starts a comment. Names are those of VPFIT. An option that has no effect in pyvpfit is
-reported when the file is read.
+One option per line; ``!`` starts a comment. Names are those of VPFIT. An unknown option is reported when the
+file is read. ``khform``, ``exactdamping`` and ``vpfitderivs`` are additions of pyvpfit.
 
 Parameter limits
 ----------------
@@ -26,6 +26,8 @@ Iteration
 ``maxitn``                                                    most iterations
 ``fdbstep``, ``fdzstep``, ``fdclog``, ``fdclin``, ``fd4vst``  derivative step sizes
 ``dropmode``, ``nofix``                                       what happens to lines tied to a dropped line
+``internal lognscale``                                        scale of log *N* inside the minimiser; divides its derivative step
+``vpfitderivs``                                               VPFIT's derivatives for tied widths and fixed lines (:doc:`differences`)
 ============================================================  =========================================================================
 
 Adding lines
@@ -33,6 +35,7 @@ Adding lines
 
 ========================  =================================================================
 ``adsplit``               bias towards splitting a line rather than adding elsewhere
+``absigp``                split a line only where the fit is too deep by this many σ
 ``maxadrem``              most cycles of adding and removing
 ``akaike``                choose the number of lines by the corrected Akaike criterion
 ``guessline``             transition assumed for first guesses (default Ly-α)
@@ -46,7 +49,10 @@ Profiles
 ====================================  ============================================================
 ``nsubmin``, ``nsubmax``, ``nfwhmp``  sub-pixels per pixel, and how many are wanted per line width
 ``nchext``                            channels added around each region for the convolution
-``khspec``                            Kramers–Heisenberg profile for the H I Lyman series
+``khspec``                            Kramers–Heisenberg profile for H I above this column
+``khform``                            ``vpfit`` (default) or ``standard`` formula for ``khspec``
+``exactdamping``                      exact speed of light in damping wings (:doc:`differences`)
+``distortion step file ...``          exposure settings for ``~~`` entries (:doc:`startfiles`)
 ``fcollallzn``                        include strong lines centred outside the regions
 ``llscol``                            column above which the Lyman limit is included
 ``sigscale``, ``sigscalemult``        factors applied to errors

@@ -197,6 +197,7 @@
 <li class="toctree-l1"><a class="reference internal" href="setup.html">Setup file</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plotting.html">Plots</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rdgen.html">pyrdgen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="helpers.html">Helper programs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Python interface</a></li>
 <li class="toctree-l1"><a class="reference internal" href="verification.html">Comparison with VPFIT 12.4</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Differences from VPFIT</a></li>
@@ -246,31 +247,66 @@
 <h1>Differences from VPFIT<a class="headerlink" href="#differences-from-vpfit" title="Link to this heading">¶</a></h1>
 <p>pyvpfit was written from the published manuals and the physics of line absorption, and checked by running VPFIT, not by
 translating it.</p>
+<section id="choices-that-follow-vpfit">
+<h2>Choices that follow VPFIT<a class="headerlink" href="#choices-that-follow-vpfit" title="Link to this heading">¶</a></h2>
+<p>Running the original showed a few conventions that its manual does not mention. pyvpfit follows them by default where
+they affect the answer only slightly, so that results agree.</p>
+<ul class="simple">
+<li><p><strong>Speed of light in the damping constant.</strong> VPFIT uses 3×10⁵ km/s when it works out the damping parameter, which makes
+the damping wings 0.07% weaker than the exact Voigt function. RDGEN uses the exact value. <code class="docutils literal notranslate"><span class="pre">pyvpfit</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pyrdgen</span></code> each do the same. The setup option <code class="docutils literal notranslate"><span class="pre">exactdamping</span></code> uses the exact value in fits as well; for a damped
+Ly-α line it lowers log <em>N</em> by about 0.0003.</p></li>
+<li><p><strong>Kramers–Heisenberg profile.</strong> With <code class="docutils literal notranslate"><span class="pre">khspec</span></code>, H I columns above the given value use equations 4 and 6 of Lee, Webb
+&amp; Carswell (2020, MNRAS 491, 5555) for the whole Lyman series, between 915 and 1400 Å at rest. Optical depths agree
+with VPFIT within 0.2% over the ranges in <a class="reference internal" href="verification.html"><span class="doc">Comparison with VPFIT 12.4</span></a>. Close to 980 Å the difference reaches about 2%. The
+published formula weights each term by the product of the photon and transition frequencies, where the usual
+dispersion formula has the photon frequency squared. Far from the lines the two differ by 10 to 50%.
+<code class="docutils literal notranslate"><span class="pre">khform</span> <span class="pre">standard</span></code> selects the usual formula.</p></li>
+</ul>
+</section>
 <section id="numerical-differences">
 <h2>Numerical differences<a class="headerlink" href="#numerical-differences" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><strong>Damping wings.</strong> VPFIT’s far wings are 0.065% weaker than the exact Voigt function used here. For a damped Ly-α
-line this changes log <em>N</em> by about 0.0003.</p></li>
-<li><p><strong>Kramers–Heisenberg profile.</strong> pyvpfit sums the full series, and with <code class="docutils literal notranslate"><span class="pre">khspec</span></code> on its wing correction differs from
-VPFIT’s. In one test at rest wavelength 1230 Å the ratio to the Voigt wing was 1.065 for VPFIT and about 1.02
-here. The option is off by default in both programs. <strong>Results with khspec have not been verified against VPFIT.</strong></p></li>
-<li><p><strong>Tied widths with an assumed turbulence or temperature.</strong> VPFIT’s error on <em>b</em> was 20% smaller than a direct χ² scan
-gives in the test case; pyvpfit agrees with the scan.</p></li>
+<li><p><strong>Tied widths.</strong> For <em>b</em> values tied through an assumed turbulence or temperature, VPFIT takes derivatives as if both
+widths changed by the same amount. Its error on <em>b</em> is then too small (by 20% in the test case, compared with a direct
+χ² scan), and with a thermal tie its iterations circle near a point that is not the minimum and never stop. pyvpfit
+uses the correct derivatives. <code class="docutils literal notranslate"><span class="pre">vpfitderivs</span></code> reproduces VPFIT’s.</p></li>
+<li><p><strong>Earlier lines held fixed</strong> (<code class="docutils literal notranslate"><span class="pre">inc</span></code>). VPFIT leaves the fixed lines out of its derivatives, so errors come out up to
+4% smaller. <code class="docutils literal notranslate"><span class="pre">vpfitderivs</span></code> reproduces this too.</p></li>
+<li><p><strong>Linear column densities.</strong> VPFIT needs a stricter <code class="docutils literal notranslate"><span class="pre">chisqthres</span></code> than usual to reach the minimum, and prints the
+error of log <em>N</em> multiplied by 10¹⁴ in place of the error of <em>N</em>. pyvpfit prints the error of <em>N</em>.</p></li>
 <li><p>Iteration counts differ, as the minimiser is a different implementation.</p></li>
 </ul>
 </section>
-<section id="not-included">
-<h2>Not included<a class="headerlink" href="#not-included" title="Link to this heading">¶</a></h2>
+<section id="setup-options-without-a-visible-effect-in-vpfit-12-4">
+<h2>Setup options without a visible effect in VPFIT 12.4<a class="headerlink" href="#setup-options-without-a-visible-effect-in-vpfit-12-4" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>IRAF <code class="docutils literal notranslate"><span class="pre">.imh</span></code> images; convert them to FITS.</p></li>
-<li><p>The setup options <code class="docutils literal notranslate"><span class="pre">distortion</span></code>, <code class="docutils literal notranslate"><span class="pre">absigp</span></code> and <code class="docutils literal notranslate"><span class="pre">lognscale</span></code>; a message says so.</p></li>
-<li><p>The undocumented helper programs <code class="docutils literal notranslate"><span class="pre">tabsort</span></code>, <code class="docutils literal notranslate"><span class="pre">atomtab</span></code>, <code class="docutils literal notranslate"><span class="pre">flgen</span></code>, <code class="docutils literal notranslate"><span class="pre">gen_vpin</span></code>, <code class="docutils literal notranslate"><span class="pre">ginsert</span></code>, <code class="docutils literal notranslate"><span class="pre">chisum26</span></code> and
-<code class="docutils literal notranslate"><span class="pre">rhedit</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distortion</span></code> reads its files, but changed nothing in any fit tried. pyvpfit’s model (<a class="reference internal" href="startfiles.html"><span class="doc">Start files</span></a>) is therefore
+an interpretation: a velocity shift proportional to the distance from the centre of each exposure setting. It has been
+tested on synthetic data only, not against VPFIT.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">absigp</span></code> (“line search lower level for splitting”) made no difference in tests of automatic line addition. pyvpfit
+takes it literally: a line is split only where the fit is too deep by that many σ.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lognscale</span></code> acts in VPFIT only when written <code class="docutils literal notranslate"><span class="pre">internal</span> <span class="pre">lognscale</span></code>. VPFIT then prints errors of log <em>N</em> that are wrong
+by the same factor; those of pyvpfit are right.</p></li>
+</ul>
+</section>
+<section id="rdgen">
+<h2>RDGEN<a class="headerlink" href="#rdgen" title="Link to this heading">¶</a></h2>
+<p>The commands compared with the original are listed in <a class="reference internal" href="verification.html"><span class="doc">Comparison with VPFIT 12.4</span></a>. For the others:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ad</span></code> and <code class="docutils literal notranslate"><span class="pre">sz</span></code>: the compiled original crashes, so there is nothing to compare with.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hd</span></code>: the original gave an infinite continuum for every reply tried. pyrdgen corrects the data with the extinction
+curve of Cardelli, Clayton &amp; Mathis (1989).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ab</span></code> finds the same lines, but its limits differ by up to 0.12 Å and equivalent widths by about half their error
+in the test spectrum.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no</span></code> draws different random numbers. <code class="docutils literal notranslate"><span class="pre">mf</span></code> differs in the first p1 pixels.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">st</span></code>, <code class="docutils literal notranslate"><span class="pre">rc</span></code> and <code class="docutils literal notranslate"><span class="pre">sw</span></code> keep the fluctuation array too; RDGEN leaves the current one in place.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gm</span></code> writes <code class="docutils literal notranslate"><span class="pre">tempmet.junk</span></code> as RDGEN does, but does not run it. <code class="docutils literal notranslate"><span class="pre">mu</span></code> replaces <code class="docutils literal notranslate"><span class="pre">*</span></code> in the template by each file
+name, which the compiled original did not.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">wr</span></code>, <code class="docutils literal notranslate"><span class="pre">ul</span></code> and the plotting and cursor commands have only their own tests, or none.</p></li>
 </ul>
 <p>Automatic line addition follows the documented strategy, but in crowded spectra it may add lines in a different order
 from VPFIT and so reach a different, equally acceptable, set.</p>
-<p>Not every RDGEN command has been compared with the original: those that have are listed in <a class="reference internal" href="verification.html"><span class="doc">Comparison with VPFIT 12.4</span></a>. The others
-have only their own tests.</p>
 </section>
 <section id="licence">
 <h2>Licence<a class="headerlink" href="#licence" title="Link to this heading">¶</a></h2>
@@ -328,8 +364,10 @@ cite VPFIT (Carswell &amp; Webb 2014, Astrophysics Source Code Library, ascl:140
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Differences from VPFIT</a><ul>
+<li><a class="reference internal" href="#choices-that-follow-vpfit">Choices that follow VPFIT</a></li>
 <li><a class="reference internal" href="#numerical-differences">Numerical differences</a></li>
-<li><a class="reference internal" href="#not-included">Not included</a></li>
+<li><a class="reference internal" href="#setup-options-without-a-visible-effect-in-vpfit-12-4">Setup options without a visible effect in VPFIT 12.4</a></li>
+<li><a class="reference internal" href="#rdgen">RDGEN</a></li>
 <li><a class="reference internal" href="#licence">Licence</a></li>
 </ul>
 </li>
