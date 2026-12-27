@@ -4,7 +4,7 @@ description: Compile the original VPFIT and RDGEN, run both programs on the same
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with: {python-version: "3.12", cache: pip}
     - shell: bash
       run: |

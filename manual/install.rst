@@ -1,7 +1,7 @@
 Installation
 ============
 
-Python 3.10 or later is needed. Linux and macOS are tested; Windows is not. ::
+Python 3.10 or later is needed; 3.10 to 3.14 are tested, on Linux and macOS. Windows is not tested. ::
 
    pip install git+https://github.com/dutta-alankar/pyvpfit
 

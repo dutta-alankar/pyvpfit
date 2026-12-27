@@ -189,7 +189,7 @@ class UpperLimit:
             n = self.o.nsub
             step = np.gradient(wave)
             sub = (wave[:, None] + step[:, None] * ((np.arange(n) + 0.5) / n - 0.5)).ravel()
-            tau = sum(line_tau(sub, x, self.z, b) for x in self.lines)
+            tau = np.sum([line_tau(sub, x, self.z, b) for x in self.lines], axis=0)
             fit = convolve(sub, np.exp(-(10**logn) * tau), resolution).reshape(-1, n).mean(axis=1)
             half = max(self.o.xb * b, 0.5 * self.o.fwhm)
             use = (np.abs(velocity) <= half) & (err > 0) & (fit < data + self.o.xn * err)

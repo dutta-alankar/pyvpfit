@@ -178,11 +178,19 @@ FITS = [
     ),
     FitCase(
         "thermal",
-        "C IV and Si IV tied, with b thermally scaled; VPFIT's derivatives",
+        "C IV and Si IV tied, with b thermally scaled",
         "si4c4.txt  1  4178.0 4185.0\nsi4c4.txt  1  4641.0 4648.0\n",
         " C IV  13.4  2.00001aa  9.5ba\n SiIV  12.9  2.00001AA  6.0BA\n",
+        known="the original never stops, and is stuck short of the minimum: it reports a lower chi-squared itself at the "
+        "solution of pyvpfit (next case); its last iteration is shown",
+    ),
+    FitCase(
+        "thermal_at",
+        "The original evaluated at pyvpfit's solution of the case above; VPFIT's derivatives",
+        "si4c4.txt  1  4178.0 4185.0\nsi4c4.txt  1  4641.0 4648.0\n",
+        " C IV  13.499339  1.9999997489aa  10.45598ba\n SiIV  13.011500  1.9999997489AA  6.83775BA\n",
+        replies="e\n\nfort.13\nn\nn\n",
         own_setup="vpfitderivs\n",
-        known="the original never stops: it circles close to this solution; its last iteration is shown",
     ),
     FitCase(
         "assumed",
