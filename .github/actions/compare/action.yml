@@ -1,0 +1,24 @@
+name: Compare with VPFIT
+description: Compile the original VPFIT and RDGEN, run both programs on the same input, and report
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: {python-version: "3.12", cache: pip}
+    - shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q gfortran libcfitsio-dev
+        pip install -e ".[docs]"
+    - shell: bash
+      run: echo "50da5a270d80ffea1e270820c3cc76cb928fa6d53241aa0137a63fe510314173  reference/vpfit12.4.zip" | sha256sum -c
+    - shell: bash
+      run: python reference/build_reference.py build/reference
+    - shell: bash
+      run: |
+        status=0
+        python reference/compare.py build/reference --output build/comparison > /dev/null || status=$?
+        cat build/comparison/comparison.md >> "$GITHUB_STEP_SUMMARY"
+        python reference/figures.py build/comparison build/figures
+        exit $status

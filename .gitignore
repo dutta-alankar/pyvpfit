@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.DS_Store
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+manual/_build/
+manual/_extra/
+manual/generated/
+fort.*
+!examples/fort.13
+docs/.buildinfo

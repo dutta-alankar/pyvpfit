@@ -1,0 +1,12 @@
+lastchtied v
+bvalmax 100.0
+bvalmin 0.15
+bltdrop 0.099
+clogltdrop 14.3
+novars 3
+nopchan 2
+vform long
+nsubmin 9
+nsubmax 9
+chisqthres 1.0e-6 15.0 1.0e-5 2
+nchext 50
