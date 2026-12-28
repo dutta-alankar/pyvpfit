@@ -5,6 +5,10 @@ Python 3.10 or later is needed; 3.10 to 3.14 are tested, on Linux and macOS. Win
 
    pip install git+https://github.com/dutta-alankar/pyvpfit
 
+To use it in a Jupyter notebook as well (:doc:`notebook`)::
+
+   pip install "pyvpfit[notebook] @ git+https://github.com/dutta-alankar/pyvpfit"
+
 No compiler, PGPLOT or CFITSIO is required. The commands installed are:
 
 =====================  ========================================================

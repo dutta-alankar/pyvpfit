@@ -264,6 +264,15 @@ def _component_table(fit: Fit) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table>"
 
 
+def fit_table(fit: Fit) -> str:
+    """HTML with the statistics and the fitted parameters."""
+    r = fit.result
+    return (
+        f"<p>χ²/ν = {r.reduced:.5f} for {r.dof} degrees of freedom "
+        f"(probability {r.prob:.3f}); AICc {r.aicc:.2f}; {r.iterations} iterations.</p>{_component_table(fit)}"
+    )
+
+
 _PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>
@@ -285,12 +294,8 @@ def html_report(fits: Sequence[Fit], path: str | Path, title: str = "pyvpfit res
     parts = []
     script: bool | str = True if offline else "cdn"
     for number, fit in enumerate(fits, 1):
-        r = fit.result
-        parts.append(
-            f"<h2>Fit {number}</h2><p>χ²/ν = {r.reduced:.5f} for {r.dof} degrees of freedom "
-            f"(probability {r.prob:.3f}); AICc {r.aicc:.2f}; {r.iterations} iterations.</p>"
-        )
-        parts.append(_component_table(fit))
+        parts.append(f"<h2>Fit {number}</h2>")
+        parts.append(fit_table(fit))
         for i in range(len(fit.fitset.regions)):
             parts.append(
                 region_figure(fit, i).to_html(full_html=False, include_plotlyjs=script, div_id=f"plot{len(parts)}")

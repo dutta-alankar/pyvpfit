@@ -20,5 +20,6 @@ Path("../manual/generated/fort.26").write_text(done.summary())
 html_report([done], "../manual/_extra/example-report.html", "pyvpfit: example", offline=False)
 PY
 cd ..
+python manual/sessions.py
 touch manual/_extra/.nojekyll
 python -m sphinx -q -W --keep-going -E -d build/doctrees -b html manual docs

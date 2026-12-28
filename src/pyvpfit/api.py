@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from .atomdata import AtomTable
 from .autofit import AutoFitter, FitOptions
@@ -31,6 +32,18 @@ class Fit:
         from .output import summary_text
 
         return summary_text(self.result, self.fitset.regions, self.setup, self.log_n, bad=not self.good)
+
+    def plot(self, index: int = 0, components: bool = True) -> Any:
+        """Interactive Plotly figure of one region, counted from 0. A notebook displays it."""
+        from .report import region_figure
+
+        return region_figure(self, index, components)
+
+    def _repr_html_(self) -> str:
+        """Statistics and parameters, shown when a notebook cell ends with a fit."""
+        from .report import fit_table
+
+        return fit_table(self)
 
 
 def make_regions(

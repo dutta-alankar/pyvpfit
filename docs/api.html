@@ -9,6 +9,7 @@
         <title>Python interface - pyvpfit</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
     
     
@@ -192,6 +193,8 @@
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notebook.html">pyvpfit in a Jupyter notebook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="fitting.html">Fitting spectra</a></li>
 <li class="toctree-l1"><a class="reference internal" href="startfiles.html">Start files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="setup.html">Setup file</a></li>
@@ -286,6 +289,23 @@
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyvpfit.api.Fit.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/api.html#Fit.plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.api.Fit.plot" title="Link to this definition">¶</a></dt>
+<dd><p>Interactive Plotly figure of one region, counted from 0. A notebook displays it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>index</strong> (<em>int</em>)</p></li>
+<li><p><strong>components</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1012,6 +1032,7 @@ chi-squared; the limit is the highest column with probability above <code class=
 <li><a class="reference internal" href="#">Python interface</a><ul>
 <li><a class="reference internal" href="#pyvpfit.api.Fit"><code class="docutils literal notranslate"><span class="pre">Fit</span></code></a><ul>
 <li><a class="reference internal" href="#pyvpfit.api.Fit.summary"><code class="docutils literal notranslate"><span class="pre">Fit.summary()</span></code></a></li>
+<li><a class="reference internal" href="#pyvpfit.api.Fit.plot"><code class="docutils literal notranslate"><span class="pre">Fit.plot()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#pyvpfit.api.make_regions"><code class="docutils literal notranslate"><span class="pre">make_regions()</span></code></a></li>

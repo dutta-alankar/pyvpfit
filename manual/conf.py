@@ -15,7 +15,8 @@ project = "pyvpfit"
 author = "Alankar Dutta"
 copyright = "2026, Alankar Dutta"
 release = version = pyvpfit.__version__
-extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon", "sphinx.ext.viewcode"]
+extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon", "sphinx.ext.viewcode", "myst_nb"]
+nb_execution_mode = "off"  # manual/sessions.py has already run the notebook
 html_theme = "furo"
 html_title = "pyvpfit"
 html_static_path = ["_static"]

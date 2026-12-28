@@ -19,8 +19,9 @@ classifiers = [
 dependencies = ["numpy>=1.24", "scipy>=1.10", "astropy>=5.2", "matplotlib>=3.7", "plotly>=5.20", "dash>=2.17"]
 
 [project.optional-dependencies]
-test = ["pytest>=7", "pytest-xdist", "pytest-cov"]
-docs = ["sphinx>=7", "furo"]
+notebook = ["jupyterlab>=4"]
+test = ["pytest>=7", "pytest-xdist", "pytest-cov", "nbclient>=0.8", "ipykernel"]
+docs = ["sphinx>=7", "furo", "myst-nb>=1.1"]
 dev = ["ruff", "mypy>=1.10", "scipy-stubs"]
 
 [project.scripts]
@@ -65,6 +66,6 @@ packages = ["pyvpfit"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["astropy.*", "plotly.*", "dash.*"]
+module = ["astropy.*", "plotly.*", "dash.*", "IPython.*"]
 ignore_missing_imports = true
 follow_imports = "skip"

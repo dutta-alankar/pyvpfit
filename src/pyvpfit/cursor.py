@@ -10,7 +10,7 @@ import numpy as np
 
 from .atomdata import AtomTable, Line, ion_name, pop_ion, to_float
 from .constants import C_KMS, LYA, TAU0
-from .plotting import PlotState, Plotter
+from .plotting import PlotState, Plotter, file_only
 from .spectrum import Spectrum
 from .startfile import Component
 
@@ -322,11 +322,10 @@ class Cursor:
 
     def run(self) -> None:
         """Interact with a matplotlib window until the user quits."""
-        import matplotlib
         import matplotlib.pyplot as plt
 
-        if matplotlib.get_backend().lower() in ("agg", "pdf", "svg", "ps", "cairo"):
-            self.out(" cursor mode needs a display: matplotlib is using a file-only backend")
+        if file_only():
+            self.out(" cursor mode needs a plot window: matplotlib is using a backend without one")
             return
         self.plotter = self.plotter or Plotter()
         for name in [k for k in plt.rcParams if k.startswith("keymap.")]:

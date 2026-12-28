@@ -7,7 +7,8 @@ Voigt profile fitting of absorption lines in spectra, in Python: a replacement f
 same start files, setup files, atomic data and spectra, and writes the same summaries. No Fortran compiler, PGPLOT or
 CFITSIO is needed.
 
-**[Read the manual](https://dutta-alankar.github.io/pyvpfit/)**
+**[Read the manual](https://dutta-alankar.github.io/pyvpfit/)**, beginning with
+[Getting started](https://dutta-alankar.github.io/pyvpfit/getting_started.html)
 
     pip install git+https://github.com/dutta-alankar/pyvpfit
 
@@ -27,6 +28,10 @@ result = fit_file("fort.13", Setup.load("setup.dat"))[0].result
 for c in result.components:
     print(c.element, c.level, c.z, c.b, c.N)
 ```
+
+In a Jupyter notebook, a fit shows its parameters, and `result.plot()` a zoomable plot. Try
+[`examples/getting_started.ipynb`](examples/getting_started.ipynb), or
+[see it with its output](https://dutta-alankar.github.io/pyvpfit/notebook.html).
 
 ## Sample output
 

@@ -357,3 +357,10 @@ def serve(spectrum: str | None = None, start: str | None = None, port: int = 805
     if browser:
         threading.Timer(1.0, webbrowser.open, args=[f"http://127.0.0.1:{port}/"]).start()
     app.run(host="127.0.0.1", port=port, debug=False)
+
+
+def notebook(spectrum: str | None = None, start: str | None = None, port: int = 8050, height: int = 900) -> None:
+    """Show the interface inside a Jupyter notebook that runs on this computer."""
+    create_app(spectrum, start).run(
+        host="127.0.0.1", port=port, debug=False, jupyter_mode="inline", jupyter_height=height
+    )

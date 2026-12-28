@@ -10,6 +10,9 @@ dist/
 manual/_build/
 manual/_extra/
 manual/generated/
+manual/notebook.ipynb
+.ipynb_checkpoints/
 fort.*
 !examples/fort.13
 docs/.buildinfo
+/jupyter_execute/

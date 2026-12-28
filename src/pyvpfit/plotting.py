@@ -451,9 +451,22 @@ class Plotter:
         if path:
             self.fig.savefig(path, dpi=150)
             say(f" Plot written to {path}")
+        elif "inline" in matplotlib.get_backend().lower():
+            from IPython.display import display
+
+            display(self.fig)
+            self.close()  # or the notebook would show it again at the end of the cell
         else:
             plt.show(block=False)
             plt.pause(0.05)
+
+
+def file_only() -> bool:
+    """True if matplotlib has no window that reacts to the mouse: a script without a screen, or a notebook."""
+    import matplotlib
+
+    name = matplotlib.get_backend().lower()
+    return name in ("agg", "pdf", "svg", "ps", "cairo") or "inline" in name
 
 
 def device_path(device: str | None) -> str | None:

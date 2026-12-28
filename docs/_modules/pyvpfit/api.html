@@ -8,6 +8,7 @@
         <title>pyvpfit.api - pyvpfit</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     
     
@@ -191,6 +192,8 @@
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebook.html">pyvpfit in a Jupyter notebook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../fitting.html">Fitting spectra</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../startfiles.html">Start files</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../setup.html">Setup file</a></li>
@@ -240,6 +243,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.atomdata</span><span class="w"> </span><span class="kn">import</span> <span class="n">AtomTable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.autofit</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoFitter</span><span class="p">,</span> <span class="n">FitOptions</span>
@@ -270,7 +274,22 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">summary_text</span>
 
         <span class="k">return</span> <span class="n">summary_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitset</span><span class="o">.</span><span class="n">regions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">setup</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_n</span><span class="p">,</span> <span class="n">bad</span><span class="o">=</span><span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">good</span><span class="p">)</span></div>
-</div>
+
+
+<div class="viewcode-block" id="Fit.plot">
+<a class="viewcode-back" href="../../api.html#pyvpfit.api.Fit.plot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">components</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Interactive Plotly figure of one region, counted from 0. A notebook displays it."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">region_figure</span>
+
+        <span class="k">return</span> <span class="n">region_figure</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">components</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_repr_html_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Statistics and parameters, shown when a notebook cell ends with a fit."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_table</span>
+
+        <span class="k">return</span> <span class="n">fit_table</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
 
 
 
