@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: manual
@@ -30,6 +29,7 @@ jobs:
             python reference/update_readme.py README.md build/comparison/comparison.md
           fi
           bash manual/build.sh
+      # GitHub Pages publishes by itself after this push; asking for it as well would cancel one of the two
       - name: Commit the built manual
         run: |
           git config user.name "github-actions[bot]"
@@ -39,9 +39,3 @@ jobs:
           git commit -q -m "Update manual and comparison [skip ci]"
           git pull --rebase -q -X theirs
           git push -q
-      - name: Ask GitHub Pages to publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" ||
-            echo "::warning::Pages build not requested. Check Settings > Pages: Deploy from a branch, main, /docs"
