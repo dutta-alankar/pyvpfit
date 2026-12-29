@@ -305,7 +305,7 @@ class Cursor:
             stack_velocity(axes, self.spec, self._stack, self.zref or 0.0, state)
             self._axes = dict(zip(axes, self._stack))
             if self._caption:
-                fig.suptitle(f"z = {self.zref:.6f}", fontsize=10)
+                fig.suptitle(f"z = {self.zref:.6f}", fontsize=10, color=state.colour(1))
         else:
             ax = fig.add_subplot()
             self._axes = {ax: None}
@@ -359,6 +359,7 @@ def stack_velocity(axes, spec: Spectrum, lines: list[Line], z: float, state: Plo
     """Draw one panel per line on a common velocity scale, first line lowest."""
     low, high = state.velocity or (-300.0, 300.0)
     for ax, line in zip(axes, lines):
+        state.paint(ax)
         velocity = C_KMS * (spec.wave / (line.wave * (1 + z)) - 1)
         cut = (velocity >= low) & (velocity <= high)
         for name, values in (("error", spec.err), ("data", spec.flux), ("cont", spec.cont)):
@@ -367,7 +368,8 @@ def stack_velocity(axes, spec: Spectrum, lines: list[Line], z: float, state: Plo
         ax.set_xlim(low, high)
         ax.set_ylim(-0.1, 1.3 * float(np.nanmax(spec.cont[cut])) if cut.any() else 1.3)
         ax.axvline(0, color="grey", lw=0.5, ls=":")
-        ax.text(0.01, 0.08, f"{ion_name(line.element, line.level)} {line.wave:.1f}", transform=ax.transAxes, fontsize=8)
+        name = f"{ion_name(line.element, line.level)} {line.wave:.1f}"
+        ax.text(0.01, 0.08, name, transform=ax.transAxes, fontsize=8, color=state.colour(1))
         ax.tick_params(labelsize=7)
     axes[0].set_xlabel("Velocity (km/s)")
 

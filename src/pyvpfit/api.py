@@ -33,11 +33,14 @@ class Fit:
 
         return summary_text(self.result, self.fitset.regions, self.setup, self.log_n, bad=not self.good)
 
-    def plot(self, index: int = 0, components: bool = True) -> Any:
-        """Interactive Plotly figure of one region, counted from 0. A notebook displays it."""
+    def plot(self, index: int = 0, components: bool = True, theme: str | None = None) -> Any:
+        """Interactive Plotly figure of one region, counted from 0. A notebook displays it.
+
+        ``theme`` is ``light`` or ``dark``; by default ``$PYVPFIT_THEME``, or else light.
+        """
         from .report import region_figure
 
-        return region_figure(self, index, components)
+        return region_figure(self, index, components, theme)
 
     def _repr_html_(self) -> str:
         """Statistics and parameters, shown when a notebook cell ends with a fit."""

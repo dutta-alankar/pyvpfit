@@ -30,3 +30,5 @@ Environment variables have the same meaning as for VPFIT:
    an atomic data file. The packaged table holds the values of the VPFIT 12.4 ``atom.dat``.
 ``VPFPLOTS``
    plot commands applied at the start.
+
+``PYVPFIT_THEME`` is new: ``light`` or ``dark`` plots (:doc:`plotting`).

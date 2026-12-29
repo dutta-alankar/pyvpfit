@@ -12,6 +12,7 @@ from .atomdata import AtomTable
 from .autofit import FitOptions
 from .setupfile import Setup
 from .startfile import read_components
+from .theme import palette
 
 NAMES = ("fit", "gui", "view")
 
@@ -23,6 +24,7 @@ def _parser() -> argparse.ArgumentParser:
     f.add_argument("start", help="fort.13 or fort.26 style file")
     f.add_argument("-o", "--output", default="fort.26", help="summary file [fort.26]")
     f.add_argument("--html", metavar="FILE", help="also write an interactive HTML report")
+    f.add_argument("--theme", choices=("light", "dark"), help="colours of the plots [$PYVPFIT_THEME, or light]")
     f.add_argument("--add", action="store_true", help="add lines until the fit is acceptable")
     f.add_argument("--prob", type=float, default=0.01, help="chi-squared probability to accept [0.01]")
     f.add_argument("--ks", type=float, default=1e-8, help="K-S probability to accept [1e-8]")
@@ -36,11 +38,15 @@ def _parser() -> argparse.ArgumentParser:
     g = sub.add_parser("gui", help="open the browser interface")
     g.add_argument("file", nargs="?", help="spectrum to load")
     g.add_argument("--start", help="start file to load")
+    g.add_argument(
+        "--theme", choices=("system", "light", "dark"), default="system", help="theme at the start [that of the system]"
+    )
     g.add_argument("--port", type=int, default=8050)
     g.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     v = sub.add_parser("view", help="write a spectrum, or a velocity stack, as interactive HTML")
     v.add_argument("spectrum")
     v.add_argument("-o", "--output", default="spectrum.html")
+    v.add_argument("--theme", choices=("light", "dark"), help="colours of the plots [$PYVPFIT_THEME, or light]")
     v.add_argument("--fits", help="fort.26 file whose lines are marked")
     v.add_argument(
         "--stack", metavar="LIST", help="line list for a velocity stack: hiion, loion, lowz, lyman or a file"
@@ -64,7 +70,7 @@ def _fit(a: argparse.Namespace) -> None:
     if a.html:
         from .report import html_report
 
-        html_report(fits, a.html, f"pyvpfit: {Path(a.start).name}")
+        html_report(fits, a.html, f"pyvpfit: {Path(a.start).name}", theme=a.theme)
         say(f" Report written to {a.html}")
 
 
@@ -79,7 +85,7 @@ def _view(a: argparse.Namespace) -> None:
         path = Path(a.stack)
         if not path.is_file():
             path = Path(__file__).parent / "data" / f"{path.stem}.pg"
-        figure = velocity_figure(spec, read_line_list(path, table), a.z, comps)
+        figure = velocity_figure(spec, read_line_list(path, table), a.z, comps, theme=a.theme)
     else:
         marks = [
             (x.wave * (1 + c.z), f"{i}")
@@ -87,8 +93,9 @@ def _view(a: argparse.Namespace) -> None:
             for x in table.ion(*c.ion)
             if x.f > 1e-10 and spec.wave[0] < x.wave * (1 + c.z) < spec.wave[-1]
         ]
-        figure = spectrum_figure(spec, marks=marks)
-    figure.write_html(a.output)
+        figure = spectrum_figure(spec, marks=marks, theme=a.theme)
+    page = figure.to_html().replace("<body>", f'<body style="margin:0;background:{palette(a.theme).paper}">', 1)
+    Path(a.output).write_text(page, encoding="utf-8")
     print(f" Written to {a.output}")
 
 
@@ -103,7 +110,7 @@ def run(argv: Sequence[str]) -> int:
         else:
             from .gui import serve
 
-            serve(a.file, a.start, a.port, not a.no_browser)
+            serve(a.file, a.start, a.port, not a.no_browser, a.theme)
     except (OSError, ValueError, KeyError) as err:
         print(f"pyvpfit: {err}", file=sys.stderr)
         return 1

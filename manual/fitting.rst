@@ -29,6 +29,7 @@ In the browser
 
 Drag over the plot to add a region, switch to *Click to add a line* to place first guesses, edit either table, and press
 *Fit*. The start file and results can be saved in VPFIT format. The page is served only to your own computer.
+It has a light and a dark theme (:doc:`plotting`).
 
 .. image:: _static/gui.png
    :alt: The browser interface with a spectrum, two regions and two lines

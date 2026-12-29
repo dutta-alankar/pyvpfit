@@ -17,6 +17,7 @@ from .plotting import PlotState, Plotter
 from .setupfile import Setup
 from .spectrum import load_spectrum
 from .startfile import FitSet, read_components, read_start
+from .theme import theme_name
 
 MENU = """
   options:   <CR> for previous value
@@ -301,7 +302,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "       pyvpfit gui [SPECTRUM]     browser interface\n"
             "       pyvpfit view SPECTRUM      interactive HTML plot\n"
             "Add --help after fit, gui or view for their options.\n"
-            "Environment: ATOMDIR (atomic data), VPFSETUP (setup file), VPFPLOTS (plot presets)."
+            "Environment: ATOMDIR (atomic data), VPFSETUP (setup file), VPFPLOTS (plot presets),\n"
+            "             PYVPFIT_THEME (light or dark plots)."
         )
         return 0
     if "--version" in args:
@@ -310,6 +312,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     vfwx = next((to_float(a.split("=", 1)[1]) for a in args if a.lower().startswith("vfwx=")), 1.0)
     try:
         setup, table = Setup.load(), AtomTable.load()
+        theme_name()
     except (OSError, ValueError) as err:
         print(f"pyvpfit: {err}", file=sys.stderr)
         return 1

@@ -1177,7 +1177,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(__version__)
         return 0
     print(f"\n pyrdgen {__version__}\n")
-    program = Rdgen()
+    try:
+        program = Rdgen()
+    except (OSError, ValueError) as err:
+        print(f"pyrdgen: {err}", file=sys.stderr)
+        return 1
     try:
         startup = os.environ.get("RDSTART")
         if startup and Path(startup).is_file():

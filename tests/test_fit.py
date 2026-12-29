@@ -143,10 +143,15 @@ def test_browser_app_serves(work):
             {"id": "fwhm", "property": "value", "value": None},
             {"id": "add", "property": "value", "value": ["add"]},
             {"id": "prob", "property": "value", "value": 0.01},
+            {"id": "theme", "property": "data", "value": "dark"},
         ],
     }  # fmt: skip
     answer = client.post("/_dash-update-component", json=body)
     assert answer.status_code == 200 and "2 components" in answer.get_json()["response"]["message"]["children"]
+    assert (
+        answer.get_json()["response"]["results"]["children"][0]["props"]["figure"]["layout"]["paper_bgcolor"]
+        == "#191919"
+    )
 
 
 def test_option_line():

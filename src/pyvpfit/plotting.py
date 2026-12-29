@@ -13,26 +13,8 @@ import numpy as np
 from .atomdata import AtomTable, is_number, pop_ion, to_float
 from .constants import C_KMS
 from .spectrum import Spectrum
+from .theme import Palette, palette, theme_name
 
-#: PGPLOT colour indices translated to matplotlib colours (index 1 is the foreground)
-COLOURS = [
-    "white",
-    "black",
-    "red",
-    "limegreen",
-    "blue",
-    "turquoise",
-    "magenta",
-    "gold",
-    "darkorange",
-    "yellowgreen",
-    "mediumspringgreen",
-    "dodgerblue",
-    "purple",
-    "deeppink",
-    "dimgrey",
-    "lightgrey",
-]
 STYLES = {1: "-", 2: "--", 3: "-.", 4: ":", 5: (0, (6, 2, 1, 2, 1, 2, 1, 2))}
 STYLE_NAMES = {"co": 1, "da": 2, "dd": 3, "do": 4, "ds": 5}
 CURVES = {
@@ -65,6 +47,7 @@ HELP = """ format is cc.. a..a b..b ...
  as - ASCII to fort.17 (toggles back to plotting)
  zs - suppress zero lines; zx - x=0 line; zy - y=0 line; zb - both
  cm (n) - cursor style; fx (or an) file - annotate from file (fx ? for help)
+ th - theme: light or dark
  pg dev - plot device; qu(it) - leave without plotting
  <CR> - plot"""
 AT_HELP = """  at (curve) (attribute) (value)
@@ -135,6 +118,7 @@ class PlotState:
     annotate: str | None = None
     device: str | None = None
     cancelled: bool = False
+    theme: str = field(default_factory=theme_name)
 
     def command(
         self, raw: str, spec: Spectrum | None, table: AtomTable | None, say: Callable[[str], None] = print
@@ -235,6 +219,11 @@ class PlotState:
                 self.annotate = args[0]
         elif key == "pg" and args:
             self.device = args[0]
+        elif key == "th" and args:
+            try:
+                self.theme = theme_name(args[0])
+            except ValueError as err:
+                say(f" {err}")
         elif key != "cm":
             say(f" {raw.strip()}: not recognized (he for a list)")
 
@@ -245,7 +234,7 @@ class PlotState:
         curve = self.curves[CURVES[args[0][:2].lower()]]
         what, value = args[1][:2].lower(), args[2].lower()
         if what == "co":
-            curve.colour = int(to_float(value)) % len(COLOURS)
+            curve.colour = int(to_float(value)) % 16
         elif what == "st":
             curve.style = int(to_float(value)) if is_number(value) else STYLE_NAMES.get(value[:2], 1)
         elif what == "wi":
@@ -263,12 +252,32 @@ class PlotState:
 
     # ---- drawing --------------------------------------------------------------------
 
+    @property
+    def colours(self) -> Palette:
+        return palette(self.theme)
+
+    def colour(self, index: int) -> str:
+        """A PGPLOT colour index in the current theme."""
+        return self.colours.indices[index % 16]
+
+    def paint(self, ax) -> None:
+        """Give the page and axes the colours of the theme."""
+        ink = self.colour(1)
+        ax.figure.set_facecolor(self.colour(0))
+        ax.set_facecolor(self.colour(0))
+        ax.tick_params(colors=ink)
+        for spine in ax.spines.values():
+            spine.set_edgecolor(ink)
+        for text in (ax.xaxis.label, ax.yaxis.label, ax.title):
+            text.set_color(ink)
+
     def velocity_centre(self) -> float:
         rest = self.centre[2] if self.centre else 1215.6701
         return rest * (1 + self.zed)
 
     def draw(self, ax, spec: Spectrum, ticks: list[tuple[float, str]] | None = None) -> None:
         """Draw the spectrum and annotations on a matplotlib axes."""
+        self.paint(ax)
         x = spec.wave
         low, high = self.low or x[0], self.high or x[-1]
         if self.velocity:
@@ -286,7 +295,7 @@ class PlotState:
             res = (spec.flux - spec.cont)[good] / spec.rms[good]
             self._line(ax, "residual", x[good], res * unit + move)
             for level in (-unit, unit):
-                ax.axhline(level + move, color=COLOURS[self.curves["residual"].colour], lw=0.5)
+                ax.axhline(level + move, color=self.colour(self.curves["residual"].colour), lw=0.5)
         top = float(np.nanmax(spec.flux[good])) if good.any() else 1.0
         if "cont" in self.show and good.any():
             top = max(top, float(spec.cont[good].max()))
@@ -314,7 +323,7 @@ class PlotState:
         ax.set_title(self.labels[2], fontsize=size)
         ax.tick_params(labelsize=0.9 * size)
         for string, tx, ty, colour in self.texts:
-            ax.text(tx, ty, string, color=COLOURS[colour % 16], fontsize=size)
+            ax.text(tx, ty, string, color=self.colour(colour), fontsize=size)
         if self.annotate and Path(self.annotate).is_file():
             self._annotate(ax, Path(self.annotate).read_text(), size)
 
@@ -323,7 +332,7 @@ class PlotState:
         ax.plot(
             x,
             y,
-            color=COLOURS[c.colour],
+            color=self.colour(c.colour),
             ls=STYLES.get(c.style, "-"),
             lw=0.8 * c.width,
             drawstyle="steps-mid" if c.hist else "default",
@@ -331,7 +340,7 @@ class PlotState:
         )
 
     def _tick(self, ax, x: float, label: str) -> None:
-        colour = COLOURS[self.curves["ticks"].colour]
+        colour = self.colour(self.curves["ticks"].colour)
         transform = ax.get_xaxis_transform()
         ax.plot([x, x], [self.tick_top - self.tick_length, self.tick_top], color=colour, lw=1, transform=transform)
         if self.tick_label and label:
@@ -349,14 +358,14 @@ class PlotState:
         return marks
 
     def _annotate(self, ax, text: str, size: float) -> None:
-        colour, style, width, height, family = "black", "-", 1.0, 1.0, "sans-serif"
+        colour, style, width, height, family = self.colour(1), "-", 1.0, 1.0, "sans-serif"
         for raw in text.splitlines():
             tokens = raw.split()
             if not tokens or tokens[0][0] in "!#":
                 continue
             key, args = tokens[0].lower(), tokens[1:]
             if key in ("color", "colour"):
-                colour = COLOURS[int(args[0]) % 16]
+                colour = self.colour(int(args[0]))
             elif key == "style":
                 style = STYLES.get(int(args[0]), "-")  # type: ignore[assignment]
             elif key in ("width", "thickness"):

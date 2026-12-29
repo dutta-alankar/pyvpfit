@@ -260,6 +260,19 @@ mouse.</p>
 <li><p><strong>matplotlib</strong> draws the plots of the prompted programs. In a script without a screen, or after <code class="docutils literal notranslate"><span class="pre">pg</span> <span class="pre">name.pdf</span></code>, they
 are saved to a file: PNG, PDF, SVG or PostScript.</p></li>
 </ul>
+<section id="light-and-dark-themes">
+<h2>Light and dark themes<a class="headerlink" href="#light-and-dark-themes" title="Link to this heading">¶</a></h2>
+<p>Plots are drawn on white unless you choose the dark theme:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">fit</span> <span class="pre">fort.13</span> <span class="pre">--html</span> <span class="pre">report.html</span> <span class="pre">--theme</span> <span class="pre">dark</span></code>, and the same option for <code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">view</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">result.plot(theme=&quot;dark&quot;)</span></code> in Python, also for <code class="docutils literal notranslate"><span class="pre">html_report</span></code> and the functions of <code class="docutils literal notranslate"><span class="pre">pyvpfit.report</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">th</span> <span class="pre">dark</span></code> as a plot command in <code class="docutils literal notranslate"><span class="pre">pyvpfit</span></code> and <code class="docutils literal notranslate"><span class="pre">pyrdgen</span></code>, or in the <code class="docutils literal notranslate"><span class="pre">VPFPLOTS</span></code> file;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">PYVPFIT_THEME=dark</span></code> for all of these at once.</p></li>
+</ul>
+<p>The browser interface follows the setting of your system or browser. The <em>Theme</em> buttons at the top right change it to
+light or dark, and your browser remembers the choice.</p>
+<img alt="The browser interface in the dark theme" src="_images/gui-dark.png" />
+</section>
 <section id="plot-commands">
 <h2>Plot commands<a class="headerlink" href="#plot-commands" title="Link to this heading">¶</a></h2>
 <p>The prompted programs take VPFIT’s plot commands:</p>
@@ -282,6 +295,7 @@ wa - plot on a wavelength scale
 as - ASCII to fort.17 (toggles back to plotting)
 zs - suppress zero lines; zx - x=0 line; zy - y=0 line; zb - both
 cm (n) - cursor style; fx (or an) file - annotate from file (fx ? for help)
+th - theme: light or dark
 pg dev - plot device; qu(it) - leave without plotting
 &lt;CR&gt; - plot
 </pre></div>
@@ -369,6 +383,7 @@ Right button, "q" or "Q": exit                    "a" whole array;  "d" demagnif
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Plots</a><ul>
+<li><a class="reference internal" href="#light-and-dark-themes">Light and dark themes</a></li>
 <li><a class="reference internal" href="#plot-commands">Plot commands</a></li>
 <li><a class="reference internal" href="#cursor-keys">Cursor keys</a></li>
 </ul>

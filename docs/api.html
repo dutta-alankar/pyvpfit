@@ -295,13 +295,15 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pyvpfit.api.Fit.plot">
-<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/api.html#Fit.plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.api.Fit.plot" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/api.html#Fit.plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.api.Fit.plot" title="Link to this definition">¶</a></dt>
 <dd><p>Interactive Plotly figure of one region, counted from 0. A notebook displays it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">theme</span></code> is <code class="docutils literal notranslate"><span class="pre">light</span></code> or <code class="docutils literal notranslate"><span class="pre">dark</span></code>; by default <code class="docutils literal notranslate"><span class="pre">$PYVPFIT_THEME</span></code>, or else light.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>index</strong> (<em>int</em>)</p></li>
 <li><p><strong>components</strong> (<em>bool</em>)</p></li>
+<li><p><strong>theme</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -685,7 +687,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <p>Interactive Plotly figures and self-contained HTML reports of finished fits.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pyvpfit.report.region_figure">
-<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">region_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#region_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.region_figure" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">region_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#region_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.region_figure" title="Link to this definition">¶</a></dt>
 <dd><p>Data, fit, separate components and normalised residuals for one region.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -693,6 +695,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <li><p><strong>fit</strong> (<a class="reference internal" href="#pyvpfit.api.Fit" title="pyvpfit.api.Fit"><em>Fit</em></a>)</p></li>
 <li><p><strong>index</strong> (<em>int</em>)</p></li>
 <li><p><strong>components</strong> (<em>bool</em>)</p></li>
+<li><p><strong>theme</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -703,7 +706,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyvpfit.report.spectrum_figure">
-<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">spectrum_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#spectrum_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.spectrum_figure" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">spectrum_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#spectrum_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.spectrum_figure" title="Link to this definition">¶</a></dt>
 <dd><p>A whole spectrum with its error, continuum, chosen regions and line marks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -712,6 +715,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <li><p><strong>regions</strong> (<em>Sequence</em><em>[</em><em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em><em>]</em>)</p></li>
 <li><p><strong>marks</strong> (<em>Sequence</em><em>[</em><em>tuple</em><em>[</em><em>float</em><em>, </em><em>str</em><em>]</em><em>]</em>)</p></li>
 <li><p><strong>limits</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>theme</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -722,7 +726,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyvpfit.report.velocity_figure">
-<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">velocity_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(-300.0,</span> <span class="pre">300.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#velocity_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.velocity_figure" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">velocity_figure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(-300.0,</span> <span class="pre">300.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#velocity_figure"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.velocity_figure" title="Link to this definition">¶</a></dt>
 <dd><p>Transitions stacked on a common velocity scale about redshift <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -733,6 +737,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <li><p><strong>comps</strong> (<em>Sequence</em><em>[</em><a class="reference internal" href="#pyvpfit.startfile.Component" title="pyvpfit.startfile.Component"><em>Component</em></a><em>]</em>)</p></li>
 <li><p><strong>limits</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em>)</p></li>
 <li><p><strong>table</strong> (<a class="reference internal" href="#pyvpfit.AtomTable" title="pyvpfit.atomdata.AtomTable"><em>AtomTable</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>theme</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -743,9 +748,10 @@ column density for lines, a level for <code class="docutils literal notranslate"
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pyvpfit.report.html_report">
-<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">html_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pyvpfit</span> <span class="pre">results'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#html_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.html_report" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">html_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pyvpfit</span> <span class="pre">results'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#html_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.html_report" title="Link to this definition">¶</a></dt>
 <dd><p>Write one self-contained page with statistics, parameters and zoomable plots.</p>
-<p><code class="docutils literal notranslate"><span class="pre">offline=False</span></code> loads the plotting library from the network, for a much smaller file.</p>
+<p><code class="docutils literal notranslate"><span class="pre">offline=False</span></code> loads the plotting library from the network, for a much smaller file.
+<code class="docutils literal notranslate"><span class="pre">theme</span></code> is <code class="docutils literal notranslate"><span class="pre">light</span></code> or <code class="docutils literal notranslate"><span class="pre">dark</span></code>; by default <code class="docutils literal notranslate"><span class="pre">$PYVPFIT_THEME</span></code>, or else light.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -753,6 +759,7 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
 <li><p><strong>title</strong> (<em>str</em>)</p></li>
 <li><p><strong>offline</strong> (<em>bool</em>)</p></li>
+<li><p><strong>theme</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
