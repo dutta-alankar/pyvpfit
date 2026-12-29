@@ -5,6 +5,11 @@ On every push, GitHub Actions compiles the original VPFIT and RDGEN from the dis
 both programs on the same input, and rebuilds this page. The spectra are synthetic, with known noise.
 
 .. image:: _static/differences.png
+   :class: only-light
+   :alt: Largest parameter difference for each test fit, in units of the error
+
+.. image:: _static/differences-dark.png
+   :class: only-dark
    :alt: Largest parameter difference for each test fit, in units of the error
 
 VPFIT does not finish the ``thermal`` case, so its last iteration is used, with the errors of pyvpfit. It is stuck at χ² =

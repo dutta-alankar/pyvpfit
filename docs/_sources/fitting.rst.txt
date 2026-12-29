@@ -17,6 +17,11 @@ fitting, ``--include old.26`` holds earlier lines fixed. ``pyvpfit fit -h`` list
 `Open the example report <example-report.html>`__ to try it.
 
 .. image:: _static/report.png
+   :class: only-light
+   :alt: The interactive report for the example fit
+
+.. image:: _static/report-dark.png
+   :class: only-dark
    :alt: The interactive report for the example fit
 
 In the browser
@@ -32,6 +37,11 @@ Drag over the plot to add a region, switch to *Click to add a line* to place fir
 It has a light and a dark theme (:doc:`plotting`).
 
 .. image:: _static/gui.png
+   :class: only-light
+   :alt: The browser interface with a spectrum, two regions and two lines
+
+.. image:: _static/gui-dark.png
+   :class: only-dark
    :alt: The browser interface with a spectrum, two regions and two lines
 
 With VPFIT's prompts

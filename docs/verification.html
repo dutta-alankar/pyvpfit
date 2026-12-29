@@ -250,7 +250,8 @@
 <h1>Comparison with VPFIT 12.4<a class="headerlink" href="#comparison-with-vpfit-12-4" title="Link to this heading">¶</a></h1>
 <p>On every push, GitHub Actions compiles the original VPFIT and RDGEN from the distribution kept in <code class="docutils literal notranslate"><span class="pre">reference/</span></code>, runs
 both programs on the same input, and rebuilds this page. The spectra are synthetic, with known noise.</p>
-<img alt="Largest parameter difference for each test fit, in units of the error" src="_images/differences.png" />
+<img alt="Largest parameter difference for each test fit, in units of the error" class="only-light" src="_images/differences.png" />
+<img alt="Largest parameter difference for each test fit, in units of the error" class="only-dark" src="_images/differences-dark.png" />
 <p>VPFIT does not finish the <code class="docutils literal notranslate"><span class="pre">thermal</span></code> case, so its last iteration is used, with the errors of pyvpfit. It is stuck at χ² =
 419.64. Started from pyvpfit’s solution, VPFIT itself reports χ² = 416.44, which is lower, so pyvpfit has the better fit.
 The cause is described under <em>Tied widths</em> in <a class="reference internal" href="differences.html"><span class="doc">Differences from VPFIT</span></a>.</p>
@@ -796,5 +797,6 @@ derivatives the errors differ from those of VPFIT for the reasons in <a class="r
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="_static/plots.js?v=466af089"></script>
     </body>
 </html>

@@ -25,8 +25,13 @@ Plots are drawn on white unless you choose the dark theme:
 The browser interface follows the setting of your system or browser. The *Theme* buttons at the top right change it to
 light or dark, and your browser remembers the choice.
 
+.. image:: _static/gui.png
+   :class: only-light
+   :alt: The browser interface with a spectrum, two regions and two lines
+
 .. image:: _static/gui-dark.png
-   :alt: The browser interface in the dark theme
+   :class: only-dark
+   :alt: The browser interface with a spectrum, two regions and two lines
 
 Plot commands
 -------------
