@@ -291,7 +291,7 @@ _PAGE = """<!DOCTYPE html>
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ {dark} }} }}
 :root[data-theme="dark"] {{ {dark} }}
 body {{ font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper);
-       max-width: 1100px; margin: 2rem auto; padding: 0 1rem }}
+       {layout} }}
 table {{ border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 1rem 0;
          display: block; overflow-x: auto }}
 th, td {{ padding: .3rem .8rem; text-align: right; border-bottom: 1px solid var(--rule) }}
@@ -302,8 +302,34 @@ pre {{ border: 1px solid var(--shade); padding: 1rem; overflow-x: auto; font-siz
 <label><input type="radio" name="theme" value="auto"> System</label>
 <label><input type="radio" name="theme" value="light"> Light</label>
 <label><input type="radio" name="theme" value="dark"> Dark</label></fieldset>
-<h1>{title}</h1>{body}<script>{script}</script></body></html>
+{body}<script>{script}</script></body></html>
 """
+
+
+def _page(title: str, body: str, start: str, layout: str) -> str:
+    """A page with theme buttons. ``start`` is ``system``, ``light`` or ``dark``."""
+    return _PAGE.format(
+        title=html.escape(title),
+        body=body,
+        start=start,
+        fixed="" if start == "system" else f' data-theme="{start}"',
+        layout=layout,
+        light=_variables("light"),
+        dark=_variables("dark"),
+        script=theme_script(),
+    )
+
+
+def figure_page(figure: go.Figure, title: str, theme: str | None = None) -> str:
+    """One page with a single figure, which must be drawn in :func:`drawn_theme` of the same ``theme``."""
+    body = f'<div style="clear: both">{figure.to_html(full_html=False, div_id="plot")}</div>'
+    return _page(title, body, page_theme(theme), "margin: 0; padding: .6rem")
+
+
+def drawn_theme(theme: str | None = None) -> str:
+    """Theme in which the figures of a page are drawn, before the browser adapts them."""
+    start = page_theme(theme)
+    return "light" if start == "system" else start
 
 
 def html_report(
@@ -319,9 +345,8 @@ def html_report(
     The page has buttons for the light and dark themes. ``theme`` is the one at the start: ``system``, ``light`` or
     ``dark``; by default ``$PYVPFIT_THEME``, or else that of the reader's system.
     """
-    start = page_theme(theme)
-    drawn = "light" if start == "system" else start
-    parts = []
+    start, drawn = page_theme(theme), drawn_theme(theme)
+    parts = [f"<h1>{html.escape(title)}</h1>"]
     script: bool | str = True if offline else "cdn"
     for number, fit in enumerate(fits, 1):
         parts.append(f"<h2>Fit {number}</h2>")
@@ -332,14 +357,6 @@ def html_report(
             script = False
         parts.append(f"<details><summary>fort.26 summary</summary><pre>{html.escape(fit.summary())}</pre></details>")
     path = Path(path)
-    page = _PAGE.format(
-        title=html.escape(title),
-        body="".join(parts),
-        start=start,
-        fixed="" if start == "system" else f' data-theme="{start}"',
-        light=_variables("light"),
-        dark=_variables("dark"),
-        script=theme_script(),
-    )
+    page = _page(title, "".join(parts), start, "max-width: 1100px; margin: 2rem auto; padding: 0 1rem")
     path.write_text(page, encoding="utf-8")
     return path

@@ -12,7 +12,6 @@ from .atomdata import AtomTable
 from .autofit import FitOptions
 from .setupfile import Setup
 from .startfile import read_components
-from .theme import palette
 
 NAMES = ("fit", "gui", "view")
 
@@ -50,7 +49,11 @@ def _parser() -> argparse.ArgumentParser:
     v = sub.add_parser("view", help="write a spectrum, or a velocity stack, as interactive HTML")
     v.add_argument("spectrum")
     v.add_argument("-o", "--output", default="spectrum.html")
-    v.add_argument("--theme", choices=("light", "dark"), help="colours of the plots [$PYVPFIT_THEME, or light]")
+    v.add_argument(
+        "--theme",
+        choices=("system", "light", "dark"),
+        help="theme of the page at the start [$PYVPFIT_THEME, or system]",
+    )
     v.add_argument("--fits", help="fort.26 file whose lines are marked")
     v.add_argument(
         "--stack", metavar="LIST", help="line list for a velocity stack: hiion, loion, lowz, lyman or a file"
@@ -80,16 +83,17 @@ def _fit(a: argparse.Namespace) -> None:
 
 def _view(a: argparse.Namespace) -> None:
     from .cursor import read_line_list
-    from .report import spectrum_figure, velocity_figure
+    from .report import drawn_theme, figure_page, spectrum_figure, velocity_figure
     from .spectrum import load_spectrum
 
     spec, table = load_spectrum(a.spectrum), AtomTable.load()
+    drawn = drawn_theme(a.theme)
     comps = [c for c in read_components(a.fits) if c.kind == "line"] if a.fits else []
     if a.stack:
         path = Path(a.stack)
         if not path.is_file():
             path = Path(__file__).parent / "data" / f"{path.stem}.pg"
-        figure = velocity_figure(spec, read_line_list(path, table), a.z, comps, theme=a.theme)
+        figure = velocity_figure(spec, read_line_list(path, table), a.z, comps, theme=drawn)
     else:
         marks = [
             (x.wave * (1 + c.z), f"{i}")
@@ -97,8 +101,8 @@ def _view(a: argparse.Namespace) -> None:
             for x in table.ion(*c.ion)
             if x.f > 1e-10 and spec.wave[0] < x.wave * (1 + c.z) < spec.wave[-1]
         ]
-        figure = spectrum_figure(spec, marks=marks, theme=a.theme)
-    page = figure.to_html().replace("<body>", f'<body style="margin:0;background:{palette(a.theme).paper}">', 1)
+        figure = spectrum_figure(spec, marks=marks, theme=drawn)
+    page = figure_page(figure, f"pyvpfit: {Path(a.spectrum).name}", a.theme)
     Path(a.output).write_text(page, encoding="utf-8")
     print(f" Written to {a.output}")
 

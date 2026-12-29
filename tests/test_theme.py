@@ -53,11 +53,17 @@ def test_report_can_switch(work, monkeypatch):
         html_report([done], "r.html", theme="blue")
 
 
-def test_commands(work):
+def test_commands(work, monkeypatch):
+    monkeypatch.delenv("PYVPFIT_THEME", raising=False)
     assert commands.run(["fit", "fort.13", "-q", "--html", "r.html", "--theme", "dark"]) == 0
     assert 'data-start="dark"' in (work / "r.html").read_text(encoding="utf-8")
     assert commands.run(["view", "civ.txt", "-o", "v.html", "--theme", "dark"]) == 0
-    assert f"margin:0;background:{DARK.paper}" in (work / "v.html").read_text(encoding="utf-8")
+    page = (work / "v.html").read_text(encoding="utf-8")
+    assert 'data-start="dark"' in page and f'"paper_bgcolor":"{DARK.paper}"' in page
+    for extra in ([], ["--stack", "hiion", "-z", "2"]):
+        assert commands.run(["view", "civ.txt", "-o", "v.html", *extra]) == 0
+        page = (work / "v.html").read_text(encoding="utf-8")
+        assert 'data-start="system"' in page and f'"paper_bgcolor":"{LIGHT.paper}"' in page
 
 
 def test_plot_command(work):
