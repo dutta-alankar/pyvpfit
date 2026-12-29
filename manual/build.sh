@@ -17,9 +17,7 @@ from pyvpfit.report import html_report
 
 done = fit_file("fort.13", Setup.load())[0]
 Path("../manual/generated/fort.26").write_text(done.summary())
-report = html_report([done], "../manual/_extra/example-report.html", "pyvpfit: example", offline=False, theme="light")
-page = report.read_text(encoding="utf-8")
-report.write_text(page.replace("</body>", '<script src="_static/plots.js"></script></body>'), encoding="utf-8")
+html_report([done], "../manual/_extra/example-report.html", "pyvpfit: example", offline=False)
 PY
 cd ..
 python manual/sessions.py

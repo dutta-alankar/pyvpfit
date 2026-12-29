@@ -15,7 +15,7 @@ from .atomdata import AtomTable, Line, ion_name
 from .constants import C_KMS
 from .spectrum import Spectrum
 from .startfile import Component
-from .theme import Palette, palette, theme_name
+from .theme import THEMES, Palette, page_theme, palette, theme_script
 
 MAX_COMPONENT_CURVES = 40
 
@@ -279,17 +279,30 @@ def fit_table(fit: Fit) -> str:
     )
 
 
+def _variables(name: str) -> str:
+    p = THEMES[name]
+    return f"color-scheme: {name}; --paper: {p.paper}; --ink: {p.ink}; --rule: {p.error}; --shade: {p.grid}"
+
+
 _PAGE = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>{title}</title>
+<html lang="en" data-start="{start}"{fixed}><head><meta charset="utf-8"><title>{title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>
-html {{ color-scheme: {scheme} }}
-body {{ font: 15px/1.5 system-ui, sans-serif; color: {p.ink}; background: {p.paper};
+:root {{ {light} }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ {dark} }} }}
+:root[data-theme="dark"] {{ {dark} }}
+body {{ font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper);
        max-width: 1100px; margin: 2rem auto; padding: 0 1rem }}
 table {{ border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 1rem 0;
          display: block; overflow-x: auto }}
-th, td {{ padding: .3rem .8rem; text-align: right; border-bottom: 1px solid {p.error} }}
-pre {{ border: 1px solid {p.grid}; padding: 1rem; overflow-x: auto; font-size: 13px }}
-</style></head><body><h1>{title}</h1>{body}</body></html>
+th, td {{ padding: .3rem .8rem; text-align: right; border-bottom: 1px solid var(--rule) }}
+pre {{ border: 1px solid var(--shade); padding: 1rem; overflow-x: auto; font-size: 13px }}
+#theme {{ float: right; border: 0; margin: 0; padding: 0; font-size: 13px }}
+#theme label {{ margin-left: .7rem }}
+</style></head><body><fieldset id="theme" aria-label="Theme">Theme
+<label><input type="radio" name="theme" value="auto"> System</label>
+<label><input type="radio" name="theme" value="light"> Light</label>
+<label><input type="radio" name="theme" value="dark"> Dark</label></fieldset>
+<h1>{title}</h1>{body}<script>{script}</script></body></html>
 """
 
 
@@ -303,20 +316,30 @@ def html_report(
     """Write one self-contained page with statistics, parameters and zoomable plots.
 
     ``offline=False`` loads the plotting library from the network, for a much smaller file.
-    ``theme`` is ``light`` or ``dark``; by default ``$PYVPFIT_THEME``, or else light.
+    The page has buttons for the light and dark themes. ``theme`` is the one at the start: ``system``, ``light`` or
+    ``dark``; by default ``$PYVPFIT_THEME``, or else that of the reader's system.
     """
-    theme = theme_name(theme)
+    start = page_theme(theme)
+    drawn = "light" if start == "system" else start
     parts = []
     script: bool | str = True if offline else "cdn"
     for number, fit in enumerate(fits, 1):
         parts.append(f"<h2>Fit {number}</h2>")
         parts.append(fit_table(fit))
         for i in range(len(fit.fitset.regions)):
-            figure = region_figure(fit, i, theme=theme)
+            figure = region_figure(fit, i, theme=drawn)
             parts.append(figure.to_html(full_html=False, include_plotlyjs=script, div_id=f"plot{len(parts)}"))
             script = False
         parts.append(f"<details><summary>fort.26 summary</summary><pre>{html.escape(fit.summary())}</pre></details>")
     path = Path(path)
-    page = _PAGE.format(title=html.escape(title), body="".join(parts), scheme=theme, p=palette(theme))
+    page = _PAGE.format(
+        title=html.escape(title),
+        body="".join(parts),
+        start=start,
+        fixed="" if start == "system" else f' data-theme="{start}"',
+        light=_variables("light"),
+        dark=_variables("dark"),
+        script=theme_script(),
+    )
     path.write_text(page, encoding="utf-8")
     return path

@@ -24,7 +24,11 @@ def _parser() -> argparse.ArgumentParser:
     f.add_argument("start", help="fort.13 or fort.26 style file")
     f.add_argument("-o", "--output", default="fort.26", help="summary file [fort.26]")
     f.add_argument("--html", metavar="FILE", help="also write an interactive HTML report")
-    f.add_argument("--theme", choices=("light", "dark"), help="colours of the plots [$PYVPFIT_THEME, or light]")
+    f.add_argument(
+        "--theme",
+        choices=("system", "light", "dark"),
+        help="theme of the report at the start [$PYVPFIT_THEME, or system]",
+    )
     f.add_argument("--add", action="store_true", help="add lines until the fit is acceptable")
     f.add_argument("--prob", type=float, default=0.01, help="chi-squared probability to accept [0.01]")
     f.add_argument("--ks", type=float, default=1e-8, help="K-S probability to accept [1e-8]")

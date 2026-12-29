@@ -35,12 +35,27 @@ def test_interactive_plots(work):
     assert all((a.y == b.y).all() or (a.y != a.y).any() for a, b in zip(light.data, dark.data))
     assert spectrum_figure(load_spectrum("civ.txt"), theme="dark").layout.plot_bgcolor == DARK.paper
     page = html_report([done], "dark.html", offline=False, theme="dark").read_text(encoding="utf-8")
-    assert "color-scheme: dark" in page and f"background: {DARK.paper}" in page
+    assert 'data-start="dark" data-theme="dark"' in page and f'"paper_bgcolor":"{DARK.paper}"' in page
+
+
+def test_report_can_switch(work, monkeypatch):
+    monkeypatch.delenv("PYVPFIT_THEME", raising=False)
+    done = fit_file("fort.13", Setup.load())[0]
+    page = html_report([done], "r.html", offline=False).read_text(encoding="utf-8")
+    assert '<html lang="en" data-start="system">' in page and page.count('type="radio"') == 3
+    assert f'"paper_bgcolor":"{LIGHT.paper}"' in page
+    assert f'"paper": "{DARK.paper}"' in page and "themes = THEMES" not in page
+    monkeypatch.setenv("PYVPFIT_THEME", "dark")
+    assert 'data-start="dark"' in html_report([done], "r.html", offline=False).read_text(encoding="utf-8")
+    page = html_report([done], "r.html", offline=False, theme="system").read_text(encoding="utf-8")
+    assert 'data-start="system"' in page
+    with pytest.raises(ValueError, match="light or dark"):
+        html_report([done], "r.html", theme="blue")
 
 
 def test_commands(work):
     assert commands.run(["fit", "fort.13", "-q", "--html", "r.html", "--theme", "dark"]) == 0
-    assert "color-scheme: dark" in (work / "r.html").read_text(encoding="utf-8")
+    assert 'data-start="dark"' in (work / "r.html").read_text(encoding="utf-8")
     assert commands.run(["view", "civ.txt", "-o", "v.html", "--theme", "dark"]) == 0
     assert f"margin:0;background:{DARK.paper}" in (work / "v.html").read_text(encoding="utf-8")
 

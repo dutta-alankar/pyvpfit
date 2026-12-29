@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 #: Environment variable with the theme used when none is given
 VARIABLE = "PYVPFIT_THEME"
@@ -69,3 +71,16 @@ def theme_name(name: str | None = None) -> str:
 def palette(name: str | None = None) -> Palette:
     """The colours of a theme, chosen as in :func:`theme_name`."""
     return THEMES[theme_name(name)]
+
+
+def page_theme(name: str | None = None) -> str:
+    """Start theme of a page that can switch: as :func:`theme_name`, but ``system`` when nothing is chosen."""
+    chosen = (name or os.environ.get(VARIABLE) or "system").strip().lower()
+    return chosen if chosen == "system" else theme_name(chosen)
+
+
+def theme_script() -> str:
+    """Browser code that shows the plots of a page in its theme."""
+    colours = {name: {k: v for k, v in asdict(p).items() if k != "indices"} for name, p in THEMES.items()}
+    text = (Path(__file__).parent / "data" / "theme.js").read_text(encoding="utf-8")
+    return text.replace("const themes = THEMES", f"const themes = {json.dumps(colours)}")
