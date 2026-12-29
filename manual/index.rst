@@ -7,6 +7,11 @@ summary files. It adds a Python interface, a browser interface, interactive repo
 and use in Jupyter notebooks. New users can begin with :doc:`getting_started`.
 
 .. image:: _static/overlay.png
+   :class: only-light
+   :alt: One absorption line fitted by VPFIT and pyvpfit; the two curves coincide to one part in 100000
+
+.. image:: _static/overlay-dark.png
+   :class: only-dark
    :alt: One absorption line fitted by VPFIT and pyvpfit; the two curves coincide to one part in 100000
 
 .. toctree::

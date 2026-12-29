@@ -47,17 +47,29 @@ In a Jupyter notebook, a fit shows its parameters, and `result.plot()` a zoomabl
 
 The browser interface:
 
-![Browser interface with a spectrum, two regions and two lines](manual/_static/gui.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="manual/_static/gui-dark.png">
+  <img alt="Browser interface with a spectrum, two regions and two lines" src="manual/_static/gui.png">
+</picture>
 
 The interactive report:
 
-![Report with parameters and plots of the fit](manual/_static/report.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="manual/_static/report-dark.png">
+  <img alt="Report with parameters and plots of the fit" src="manual/_static/report.png">
+</picture>
 
 ## Agreement with VPFIT 12.4
 
-![The same line fitted by both programs](manual/_static/overlay.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="manual/_static/overlay-dark.png">
+  <img alt="The same line fitted by both programs" src="manual/_static/overlay.png">
+</picture>
 
-![Largest parameter difference of every test fit, in units of its error](manual/_static/differences.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="manual/_static/differences-dark.png">
+  <img alt="Largest parameter difference of every test fit, in units of its error" src="manual/_static/differences.png">
+</picture>
 
 GitHub Actions compiles the original programs on every push, runs both on the same input, and updates this section.
 *Explained* means that a difference exceeds the tolerance for the reason given; it is not counted as agreement.

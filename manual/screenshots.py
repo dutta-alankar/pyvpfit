@@ -40,14 +40,11 @@ def shoot(chrome: str, url: str, name: str, height: int) -> None:
 if __name__ == "__main__":
     os.chdir(STATIC.parent.parent / "examples")
     os.environ["VPFSETUP"] = "setup.dat"
-    server = make_server("127.0.0.1", 0, create_app(start="fort.13", theme="light").server, threaded=True)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    shoot(sys.argv[1], f"http://127.0.0.1:{server.port}/", "gui.png", 740)
-    server.shutdown()
-    server = make_server("127.0.0.1", 0, create_app(start="fort.13", theme="dark").server, threaded=True)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    shoot(sys.argv[1], f"http://127.0.0.1:{server.port}/", "gui-dark.png", 740)
-    server.shutdown()
-    with tempfile.TemporaryDirectory() as folder:
-        page = html_report([fit_file("fort.13", Setup.load())[0]], Path(folder) / "report.html")
-        shoot(sys.argv[1], f"file://{page}", "report.png", 780)
+    for theme, suffix in (("light", ""), ("dark", "-dark")):
+        server = make_server("127.0.0.1", 0, create_app(start="fort.13", theme=theme).server, threaded=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        shoot(sys.argv[1], f"http://127.0.0.1:{server.port}/", f"gui{suffix}.png", 740)
+        server.shutdown()
+        with tempfile.TemporaryDirectory() as folder:
+            page = html_report([fit_file("fort.13", Setup.load())[0]], Path(folder) / "report.html", theme=theme)
+            shoot(sys.argv[1], f"file://{page}", f"report{suffix}.png", 780)

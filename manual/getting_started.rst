@@ -107,6 +107,11 @@ Interactively in the browser
 ``pyvpfit gui --start fort.13`` starts with the regions and lines of a start file.
 
 .. image:: _static/gui.png
+   :class: only-light
+   :alt: The browser interface with a spectrum, two regions and two lines
+
+.. image:: _static/gui-dark.png
+   :class: only-dark
    :alt: The browser interface with a spectrum, two regions and two lines
 
 In a Jupyter notebook

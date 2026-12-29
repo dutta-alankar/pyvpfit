@@ -63,7 +63,7 @@ def notebook() -> None:
 if __name__ == "__main__":
     from pyvpfit import cli, rdgen
 
-    os.environ.update(VPFSETUP="setup.dat", MPLBACKEND="agg")
+    os.environ.update(VPFSETUP="setup.dat", MPLBACKEND="agg", PYVPFIT_THEME="light")
     os.environ["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"
     GENERATED.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:

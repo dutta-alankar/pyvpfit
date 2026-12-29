@@ -1,6 +1,8 @@
 """Sphinx configuration of the pyvpfit manual."""
 
+import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -10,6 +12,7 @@ import pyvpfit  # noqa: E402
 from pyvpfit.cursor import HELP as CURSOR_HELP  # noqa: E402
 from pyvpfit.plotting import HELP as PLOT_HELP  # noqa: E402
 from pyvpfit.rdgen import COMMANDS  # noqa: E402
+from pyvpfit.theme import THEMES  # noqa: E402
 
 project = "pyvpfit"
 author = "Alankar Dutta"
@@ -19,7 +22,8 @@ extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon", "sphinx.ext.viewcode"
 nb_execution_mode = "off"  # manual/sessions.py has already run the notebook
 html_theme = "furo"
 html_title = "pyvpfit"
-html_static_path = ["_static"]
+html_static_path = ["_static", "generated/static"]
+html_js_files = [("plots.js", {"defer": "defer"})]
 html_extra_path = ["_extra"]
 html_theme_options = {
     "source_repository": "https://github.com/dutta-alankar/pyvpfit/",
@@ -40,3 +44,9 @@ for name, text in (("plot", PLOT_HELP), ("cursor", CURSOR_HELP)):
     (generated / f"{name}.rst").write_text(f".. code-block:: text\n\n{body}\n")
 if not (generated / "comparison.rst").exists():
     (generated / "comparison.rst").write_text("The comparison has not been run for this build.\n")
+
+# The plots of the manual change colour with the page
+colours = {name: {k: v for k, v in asdict(p).items() if k != "indices"} for name, p in THEMES.items()}
+(generated / "static").mkdir(exist_ok=True)
+script = (HERE / "plots.js").read_text(encoding="utf-8").replace("THEMES", json.dumps(colours))
+(generated / "static" / "plots.js").write_text(script, encoding="utf-8")
