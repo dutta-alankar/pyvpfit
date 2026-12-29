@@ -264,13 +264,14 @@ are saved to a file: PNG, PDF, SVG or PostScript.</p></li>
 <h2>Light and dark themes<a class="headerlink" href="#light-and-dark-themes" title="Link to this heading">¶</a></h2>
 <p>Plots are drawn on white unless you choose the dark theme:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">fit</span> <span class="pre">fort.13</span> <span class="pre">--html</span> <span class="pre">report.html</span> <span class="pre">--theme</span> <span class="pre">dark</span></code>, and the same option for <code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">view</span></code>;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">result.plot(theme=&quot;dark&quot;)</span></code> in Python, also for <code class="docutils literal notranslate"><span class="pre">html_report</span></code> and the functions of <code class="docutils literal notranslate"><span class="pre">pyvpfit.report</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">view</span> <span class="pre">spectrum.fits</span> <span class="pre">--theme</span> <span class="pre">dark</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">result.plot(theme=&quot;dark&quot;)</span></code> in Python, also for the plotting functions of <code class="docutils literal notranslate"><span class="pre">pyvpfit.report</span></code>;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">th</span> <span class="pre">dark</span></code> as a plot command in <code class="docutils literal notranslate"><span class="pre">pyvpfit</span></code> and <code class="docutils literal notranslate"><span class="pre">pyrdgen</span></code>, or in the <code class="docutils literal notranslate"><span class="pre">VPFPLOTS</span></code> file;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">PYVPFIT_THEME=dark</span></code> for all of these at once.</p></li>
 </ul>
-<p>The browser interface follows the setting of your system or browser. The <em>Theme</em> buttons at the top right change it to
-light or dark, and your browser remembers the choice.</p>
+<p>The browser interface and the reports of <code class="docutils literal notranslate"><span class="pre">pyvpfit</span> <span class="pre">fit</span> <span class="pre">--html</span></code> follow the setting of your system or browser. The <em>Theme</em>
+buttons at the top right change them to light or dark, and your browser remembers the choice. A report made with
+<code class="docutils literal notranslate"><span class="pre">--theme</span> <span class="pre">dark</span></code>, or with <code class="docutils literal notranslate"><span class="pre">PYVPFIT_THEME</span></code> set, always opens in that theme; its buttons still work.</p>
 <img alt="The browser interface with a spectrum, two regions and two lines" class="only-light" src="_images/gui.png" />
 <img alt="The browser interface with a spectrum, two regions and two lines" class="only-dark" src="_images/gui-dark.png" />
 </section>
@@ -402,6 +403,6 @@ Right button, "q" or "Q": exit                    "a" whole array;  "d" demagnif
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="_static/plots.js?v=466af089"></script>
+    <script defer="defer" src="_static/plots.js?v=c1fad74f"></script>
     </body>
 </html>

@@ -751,7 +751,8 @@ column density for lines, a level for <code class="docutils literal notranslate"
 <span class="sig-prename descclassname"><span class="pre">pyvpfit.report.</span></span><span class="sig-name descname"><span class="pre">html_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pyvpfit</span> <span class="pre">results'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pyvpfit/report.html#html_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyvpfit.report.html_report" title="Link to this definition">¶</a></dt>
 <dd><p>Write one self-contained page with statistics, parameters and zoomable plots.</p>
 <p><code class="docutils literal notranslate"><span class="pre">offline=False</span></code> loads the plotting library from the network, for a much smaller file.
-<code class="docutils literal notranslate"><span class="pre">theme</span></code> is <code class="docutils literal notranslate"><span class="pre">light</span></code> or <code class="docutils literal notranslate"><span class="pre">dark</span></code>; by default <code class="docutils literal notranslate"><span class="pre">$PYVPFIT_THEME</span></code>, or else light.</p>
+The page has buttons for the light and dark themes. <code class="docutils literal notranslate"><span class="pre">theme</span></code> is the one at the start: <code class="docutils literal notranslate"><span class="pre">system</span></code>, <code class="docutils literal notranslate"><span class="pre">light</span></code> or
+<code class="docutils literal notranslate"><span class="pre">dark</span></code>; by default <code class="docutils literal notranslate"><span class="pre">$PYVPFIT_THEME</span></code>, or else that of the reader’s system.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1109,6 +1110,6 @@ chi-squared; the limit is the highest column with probability above <code class=
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="_static/plots.js?v=466af089"></script>
+    <script defer="defer" src="_static/plots.js?v=c1fad74f"></script>
     </body>
 </html>

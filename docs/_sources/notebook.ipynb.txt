@@ -111,7 +111,7 @@
       ],
       "text/plain": [
        "Fit(result=FitResult(components=[Component(element='C', level='IV', N=13.308648347291873, z=2.0000011963613473, b=8.161131747461056, x4=0.0, tN='', tz='', tb='', tx='', bturb=0.0, temp=0.0, region=0, eN=0.018284627335935482, ez=2.694816212052516e-06, eb=0.30398455512335837, ex=0.0, ebturb=0.0, etemp=0.0, solved_temp=False, note=''), Component(element='C', level='IV', N=12.872398871541778, z=2.000198928282016, b=12.305085437740722, x4=0.0, tN='', tz='', tb='', tx='', bturb=0.0, temp=0.0, region=0, eN=0.049711625891725106, ez=1.2316848573117842e-05, eb=1.4112752621495992, ex=0.0, ebturb=0.0, etemp=0.0, solved_temp=False, note='')], x=array([13.30864835, 12.87239887,  2.0000012 ,  2.00019893,  8.16113175,\n",
-       "       12.30508544]), pmap=<pyvpfit.params.ParameterMap object at 0x7fc6640d41d0>, model=<pyvpfit.model.Model object at 0x7fc6647eb4d0>, chi2=285.9723501446056, npix=284, iterations=4, covariance=array([[ 3.34327597e-04, -7.93075253e-04,  3.95360357e-08,\n",
+       "       12.30508544]), pmap=<pyvpfit.params.ParameterMap object at 0x7f95ace7a7b0>, model=<pyvpfit.model.Model object at 0x7f9571663da0>, chi2=285.9723501446056, npix=284, iterations=4, covariance=array([[ 3.34327597e-04, -7.93075253e-04,  3.95360357e-08,\n",
        "         1.96470518e-07,  4.04440604e-03, -2.14008776e-02],\n",
        "       [-7.93075253e-04,  2.47124575e-03, -1.13996421e-07,\n",
        "        -5.42924566e-07, -1.13799940e-02,  6.34471393e-02],\n",
