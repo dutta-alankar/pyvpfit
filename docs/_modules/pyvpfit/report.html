@@ -538,7 +538,7 @@
 <span class="s2">@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ </span><span class="si">{dark}</span><span class="s2"> }} }}</span>
 <span class="s2">:root[data-theme="dark"] {{ </span><span class="si">{dark}</span><span class="s2"> }}</span>
 <span class="s2">body {{ font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper);</span>
-<span class="s2">       max-width: 1100px; margin: 2rem auto; padding: 0 1rem }}</span>
+<span class="s2">       </span><span class="si">{layout}</span><span class="s2"> }}</span>
 <span class="s2">table {{ border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 1rem 0;</span>
 <span class="s2">         display: block; overflow-x: auto }}</span>
 <span class="s2">th, td {{ padding: .3rem .8rem; text-align: right; border-bottom: 1px solid var(--rule) }}</span>
@@ -549,8 +549,34 @@
 <span class="s2">&lt;label&gt;&lt;input type="radio" name="theme" value="auto"&gt; System&lt;/label&gt;</span>
 <span class="s2">&lt;label&gt;&lt;input type="radio" name="theme" value="light"&gt; Light&lt;/label&gt;</span>
 <span class="s2">&lt;label&gt;&lt;input type="radio" name="theme" value="dark"&gt; Dark&lt;/label&gt;&lt;/fieldset&gt;</span>
-<span class="s2">&lt;h1&gt;</span><span class="si">{title}</span><span class="s2">&lt;/h1&gt;</span><span class="si">{body}</span><span class="s2">&lt;script&gt;</span><span class="si">{script}</span><span class="s2">&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</span>
+<span class="si">{body}</span><span class="s2">&lt;script&gt;</span><span class="si">{script}</span><span class="s2">&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</span>
 <span class="s2">"""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_page</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">layout</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A page with theme buttons. ``start`` is ``system``, ``light`` or ``dark``."""</span>
+    <span class="k">return</span> <span class="n">_PAGE</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">title</span><span class="o">=</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">),</span>
+        <span class="n">body</span><span class="o">=</span><span class="n">body</span><span class="p">,</span>
+        <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
+        <span class="n">fixed</span><span class="o">=</span><span class="s2">""</span> <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="s2">"system"</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">' data-theme="</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s1">"'</span><span class="p">,</span>
+        <span class="n">layout</span><span class="o">=</span><span class="n">layout</span><span class="p">,</span>
+        <span class="n">light</span><span class="o">=</span><span class="n">_variables</span><span class="p">(</span><span class="s2">"light"</span><span class="p">),</span>
+        <span class="n">dark</span><span class="o">=</span><span class="n">_variables</span><span class="p">(</span><span class="s2">"dark"</span><span class="p">),</span>
+        <span class="n">script</span><span class="o">=</span><span class="n">theme_script</span><span class="p">(),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">figure_page</span><span class="p">(</span><span class="n">figure</span><span class="p">:</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">theme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One page with a single figure, which must be drawn in :func:`drawn_theme` of the same ``theme``."""</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'&lt;div style="clear: both"&gt;</span><span class="si">{</span><span class="n">figure</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">full_html</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w"> </span><span class="n">div_id</span><span class="o">=</span><span class="s2">"plot"</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/div&gt;'</span>
+    <span class="k">return</span> <span class="n">_page</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">page_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">),</span> <span class="s2">"margin: 0; padding: .6rem"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">drawn_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Theme in which the figures of a page are drawn, before the browser adapts them."""</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">page_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"light"</span> <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="s2">"system"</span> <span class="k">else</span> <span class="n">start</span>
 
 
 <div class="viewcode-block" id="html_report">
@@ -568,9 +594,8 @@
 <span class="sd">    The page has buttons for the light and dark themes. ``theme`` is the one at the start: ``system``, ``light`` or</span>
 <span class="sd">    ``dark``; by default ``$PYVPFIT_THEME``, or else that of the reader's system.</span>
 <span class="sd">    """</span>
-    <span class="n">start</span> <span class="o">=</span> <span class="n">page_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span>
-    <span class="n">drawn</span> <span class="o">=</span> <span class="s2">"light"</span> <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="s2">"system"</span> <span class="k">else</span> <span class="n">start</span>
-    <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">drawn</span> <span class="o">=</span> <span class="n">page_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">),</span> <span class="n">drawn_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"&lt;h1&gt;</span><span class="si">{</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/h1&gt;"</span><span class="p">]</span>
     <span class="n">script</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">offline</span> <span class="k">else</span> <span class="s2">"cdn"</span>
     <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">fit</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fits</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"&lt;h2&gt;Fit </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">&lt;/h2&gt;"</span><span class="p">)</span>
@@ -581,15 +606,7 @@
             <span class="n">script</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"&lt;details&gt;&lt;summary&gt;fort.26 summary&lt;/summary&gt;&lt;pre&gt;</span><span class="si">{</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span><span class="si">}</span><span class="s2">&lt;/pre&gt;&lt;/details&gt;"</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="n">page</span> <span class="o">=</span> <span class="n">_PAGE</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-        <span class="n">title</span><span class="o">=</span><span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">),</span>
-        <span class="n">body</span><span class="o">=</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">),</span>
-        <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
-        <span class="n">fixed</span><span class="o">=</span><span class="s2">""</span> <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="s2">"system"</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">' data-theme="</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s1">"'</span><span class="p">,</span>
-        <span class="n">light</span><span class="o">=</span><span class="n">_variables</span><span class="p">(</span><span class="s2">"light"</span><span class="p">),</span>
-        <span class="n">dark</span><span class="o">=</span><span class="n">_variables</span><span class="p">(</span><span class="s2">"dark"</span><span class="p">),</span>
-        <span class="n">script</span><span class="o">=</span><span class="n">theme_script</span><span class="p">(),</span>
-    <span class="p">)</span>
+    <span class="n">page</span> <span class="o">=</span> <span class="n">_page</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">),</span> <span class="n">start</span><span class="p">,</span> <span class="s2">"max-width: 1100px; margin: 2rem auto; padding: 0 1rem"</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">page</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">path</span></div>
 
